@@ -25,12 +25,16 @@ type DashboardProps = {
   onCompleteTask: (item: TaskItem) => void
 }
 
-/** Order: greeting → next strip → KPI tiles → [tasks | schedule] → tasks per week → pipeline. A brand-new user gets the welcome checklist instead. */
+/** Order: greeting → next strip → KPI tiles → [tasks | schedule] → tasks per week → pipeline. A brand-new user gets the welcome checklist instead, plus the weekly chart once they have dated tasks. */
 export function Dashboard({ data, now, nextActions, taskGroups, taskWeeks, setupSteps, showSetupCard, onDismissSetup, onCompleteTask }: DashboardProps) {
   const firstRun = data.apps.length === 0
+  const hasWeeklyTasks = taskWeeks.some(week => week.done + week.open + week.overdue > 0)
   return <div className="page dashboard-page">
     <DashboardGreeting now={now} summary={firstRun ? undefined : summarySentence(data)} />
-    {firstRun ? <GettingStarted steps={setupSteps} /> : <>
+    {firstRun ? <>
+      <GettingStarted steps={setupSteps} />
+      {hasWeeklyTasks && <TaskWeeksChart weeks={taskWeeks} />}
+    </> : <>
       <NextStrip actions={nextActions} />
       <KpiGrid data={data} now={now} />
       {showSetupCard && <SetupCard steps={setupSteps} onDismiss={onDismissSetup} />}
