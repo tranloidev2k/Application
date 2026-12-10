@@ -12,7 +12,7 @@
 .event-color-gray { --color-fg: var(--event-color-gray-fg); --color-bg: var(--event-color-gray-bg); --color-line: var(--event-color-gray-border); }
 
 /* Month chips and '+N mục khác' rows use the kind variables; week blocks and the popover icon set colours directly. */
-.calendar-event-row.event-color:not(.completed), .day-events-item.event-color, .agenda-row.event-color:not(.completed) { --kind-fg: var(--color-fg); --kind-bg: var(--color-bg); --kind-line: var(--color-line); }
+.calendar-event-row.event-color:not(.completed), .day-events-item.event-color, .task-list-row.event-color:not(.completed) { --kind-fg: var(--color-fg); --kind-bg: var(--color-bg); --kind-line: var(--color-line); }
 .week-event.event-color:not(.completed) { border-left-color: var(--color-line); background: var(--color-bg); color: var(--color-fg); }
 .calendar-context-icon.event-color { background: var(--color-bg); color: var(--color-fg); }
 

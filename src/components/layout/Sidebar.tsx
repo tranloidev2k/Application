@@ -1,6 +1,6 @@
 'use client'
 
-import { BriefcaseBusiness, CalendarDays, LayoutDashboard, PanelLeftClose, PanelLeftOpen, Settings, X } from 'lucide-react'
+import { BriefcaseBusiness, CalendarDays, LayoutDashboard, ListTodo, PanelLeftClose, PanelLeftOpen, Settings, X } from 'lucide-react'
 import { useAppData } from '../../context/AppDataContext'
 import type { Route } from '../../utils/routes'
 import { isActiveApplication } from '../../utils/status'
@@ -17,6 +17,7 @@ export function Sidebar({ route, open, close, collapsed, toggleCollapsed }: { ro
   const overdueBadge: NavBadge | undefined = overdueCount ? { count: overdueCount, label: 'việc quá hạn', tone: 'danger' } : undefined
   const items = [
     { label: 'Lịch công việc', icon: CalendarDays, href: '/calendar', active: route.page === 'calendar', badge: overdueBadge },
+    { label: 'Danh sách công việc', icon: ListTodo, href: '/tasks', active: route.page === 'tasks' },
     { label: 'Tổng quan', icon: LayoutDashboard, href: '/', active: route.page === 'dashboard' },
     { label: 'Đơn ứng tuyển', icon: BriefcaseBusiness, href: '/applications', active: ['applications', 'detail', 'edit', 'new'].includes(route.page), badge: activeBadge },
   ]

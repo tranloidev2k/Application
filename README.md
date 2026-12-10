@@ -44,4 +44,4 @@ npm run start
 
 ## Cấu trúc route
 
-Dự án sử dụng Next.js App Router. Mỗi URL được khai báo bằng thư mục riêng trong `app/`, gồm dashboard, calendar, tài khoản và các route danh sách/tạo/chi tiết/sửa đơn ứng tuyển.
+Dự án sử dụng Next.js App Router. Mỗi URL được khai báo bằng thư mục riêng trong `app/`, gồm dashboard, calendar, danh sách công việc (`/tasks`), tài khoản và các route danh sách/tạo/chi tiết/sửa đơn ứng tuyển.

@@ -17,7 +17,7 @@ export function Topbar({ route, onMenu }: { route: Route; onMenu: () => void }) 
     <TopbarTitle route={route} application={application} />
     <div className="topbar-actions">
       <SyncChip syncState={syncState} />
-      {showCta && <Link href="/applications/new" className={`${route.page === 'calendar' ? 'secondary' : 'primary'} compact topbar-cta`}>
+      {showCta && <Link href="/applications/new" className={`${route.page === 'calendar' || route.page === 'tasks' ? 'secondary' : 'primary'} compact topbar-cta`}>
         <Plus size={18} aria-hidden="true" /> Thêm đơn ứng tuyển
       </Link>}
     </div>

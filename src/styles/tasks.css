@@ -1,0 +1,45 @@
+/* ---- 5.5b Task list (/tasks) ----
+   Every calendar item as one flat, sortable list: filter bar (search, sort) → range and kind chips → one panel of rows.
+   Rows reuse the calendar's kind tones and picked event colours. */
+
+.tasks-filter-bar { grid-template-columns: minmax(260px, 1fr) auto; }
+
+/* Kind chips take their kind's tone when pressed, like the status chips. */
+.task-kind-chip.interview, .task-list-row.interview { --kind-fg: var(--event-interview-fg); --kind-bg: var(--event-interview-bg); --kind-line: var(--event-interview-line); }
+.task-kind-chip.task, .task-list-row.task { --kind-fg: var(--event-task-fg); --kind-bg: var(--event-task-bg); --kind-line: var(--event-task-line); }
+.task-kind-chip.personal, .task-list-row.personal { --kind-fg: var(--event-personal-fg); --kind-bg: var(--event-personal-bg); --kind-line: var(--event-personal-line); }
+.task-kind-chip.deadline, .task-list-row.deadline { --kind-fg: var(--event-deadline-fg); --kind-bg: var(--event-deadline-bg); --kind-line: var(--event-deadline-line); }
+.task-list-row.deadline.overdue { --kind-fg: var(--event-overdue-fg); --kind-bg: var(--event-overdue-bg); --kind-line: var(--event-overdue-line); }
+.task-list-row.completed { --kind-fg: var(--text-subtle); --kind-bg: var(--bg); --kind-line: var(--line-strong); }
+.task-kind-chip { --tone-fg: var(--kind-fg); --tone-bg: var(--kind-bg); }
+
+.task-list { margin: 0; padding: 0; list-style: none; }
+.task-list-row { min-height: 56px; display: flex; align-items: center; border-bottom: 1px solid var(--line); box-shadow: inset 3px 0 0 var(--kind-line); }
+.task-list-row:last-child { border-bottom: 0; }
+.task-list-lead { width: 44px; height: 56px; flex: none; display: grid; place-items: center; color: var(--kind-line); }
+.task-list-row .calendar-check { border-radius: 0; color: var(--kind-line); }
+.task-list-face {
+  flex: 1; min-width: 0; min-height: 56px; padding: 8px 16px 8px 2px;
+  display: flex; align-items: center; gap: 16px; color: var(--text); cursor: pointer;
+  transition: background-color .15s ease;
+}
+.task-list-face:hover { background: var(--surface-subtle); }
+.task-list-face:focus-visible { outline-offset: -2px; }
+.task-list-when { width: 112px; flex: none; display: flex; flex-direction: column; gap: 2px; color: var(--text-muted); font-size: var(--fs-xs); font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.task-list-when > span { color: var(--text-subtle); font-weight: 500; }
+.task-list-row.overdue .task-list-when time { color: var(--danger); }
+.task-list-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.task-list-copy strong, .task-list-copy small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.task-list-copy strong { font-size: var(--fs-base); font-weight: 500; }
+.task-list-copy small { color: var(--text-subtle); font-size: var(--fs-xs); }
+.task-list-row.deadline .task-list-copy strong { color: var(--kind-fg); font-weight: 600; }
+.task-list-row.completed .task-list-copy strong { color: var(--text-subtle); text-decoration: line-through; }
+.task-list-flag { flex: none; padding: 2px 9px; border-radius: var(--r-pill); background: var(--danger-soft); color: var(--danger); font-size: var(--fs-xs); font-weight: 600; white-space: nowrap; }
+.task-list-kind { flex: none; min-width: 104px; padding: 2px 9px; border-radius: var(--r-pill); background: var(--kind-bg); color: var(--kind-fg); font-size: var(--fs-xs); font-weight: 600; text-align: center; white-space: nowrap; }
+
+@media (max-width: 580px) {
+  .tasks-filter-bar { grid-template-columns: 1fr; }
+  .task-list-face { gap: 10px; padding-right: 10px; }
+  .task-list-when { width: 74px; }
+  .task-list-kind { display: none; }
+}

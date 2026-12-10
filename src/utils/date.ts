@@ -1,6 +1,6 @@
 const dateFormatter = new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' })
 const dateTimeFormatter = new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
-const pad2 = (value: number) => String(value).padStart(2, '0')
+export const pad2 = (value: number) => String(value).padStart(2, '0')
 /** Local calendar date as yyyy-MM-dd (never the UTC date). */
 export const calendarDateKey = (value: Date | string) => {
   const date = typeof value === 'string' ? new Date(value) : value

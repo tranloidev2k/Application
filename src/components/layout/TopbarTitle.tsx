@@ -15,6 +15,7 @@ const PAGE_TITLES: Record<Route['page'], string> = {
   edit: 'Đơn ứng tuyển',
   new: 'Thêm đơn ứng tuyển',
   calendar: 'Lịch công việc',
+  tasks: 'Danh sách công việc',
   account: 'Tài khoản',
 }
 
