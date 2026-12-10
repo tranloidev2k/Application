@@ -126,7 +126,8 @@
 
 /* -- Tasks per week: stacked columns (done / open / overdue) in the status colours, validated on the dark surface.
       Columns <= 24px with a 4px rounded cap, square at the baseline, 2px surface gaps between segments. -- */
-.task-weeks { --tw-done: #0aac23; --tw-open: #338ced; --tw-overdue: #dc3c3d; padding-bottom: 18px; }
+.task-weeks, .week-donut { --tw-done: #0aac23; --tw-open: #338ced; --tw-overdue: #dc3c3d; }
+.task-weeks { padding-bottom: 18px; }
 .task-weeks .panel-head .text-button { flex: none; }
 .task-weeks-legend { margin: 0; padding: 0 22px 12px; display: flex; flex-wrap: wrap; gap: 6px 18px; list-style: none; color: var(--text-muted); font-size: var(--fs-sm); }
 .task-weeks-legend li { display: inline-flex; align-items: center; gap: 7px; }
@@ -172,6 +173,56 @@
 .task-weeks-table thead th { color: var(--text-subtle); font-size: var(--fs-xs); font-weight: 600; }
 .task-weeks-table tbody th { color: var(--text-muted); font-weight: 500; }
 .task-weeks-table tr.current th, .task-weeks-table tr.current td { color: var(--text); font-weight: 600; }
+
+/* -- This week: a ring of done / open / overdue (same colours as the columns), 2px surface gaps between arcs. -- */
+.dashboard-charts { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(0, 2.2fr); align-items: stretch; gap: 18px; }
+.week-donut { padding-bottom: 18px; }
+.week-donut-body { padding: 4px 22px 0; display: grid; justify-items: center; gap: 16px; }
+.week-donut-figure { position: relative; margin: 0; width: 148px; height: 148px; }
+.week-donut-figure svg { display: block; }
+.week-donut-track { fill: none; stroke: color-mix(in srgb, var(--text) 6%, transparent); }
+.week-donut-arc { fill: none; stroke: var(--tw-key); transition: opacity .15s; }
+.week-donut-arc.done { --tw-key: var(--tw-done); }
+.week-donut-arc.open { --tw-key: var(--tw-open); }
+.week-donut-arc.overdue { --tw-key: var(--tw-overdue); }
+.week-donut-arc.dimmed { opacity: .35; }
+.week-donut-center { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 2px; text-align: center; pointer-events: none; }
+.week-donut-center strong { color: var(--text); font-size: 30px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.week-donut-center span { color: var(--text-subtle); font-size: var(--fs-xs); }
+.week-donut-legend { width: 100%; max-width: 260px; margin: 0; padding: 0; display: grid; gap: 2px; list-style: none; font-size: var(--fs-sm); }
+.week-donut-legend li { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto 44px; align-items: center; gap: 8px; padding: 5px 8px; border-radius: var(--r-sm); color: var(--text-muted); }
+.week-donut-legend li.active { background: color-mix(in srgb, var(--text) 5%, transparent); }
+.week-donut-legend strong { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.week-donut-legend-share { color: var(--text-subtle); text-align: right; font-variant-numeric: tabular-nums; }
+
+/* -- Year heatmap: one cell per day, a validated green ordinal ramp (dark surface, level 1 clears 2:1). -- */
+.completion-heatmap { --hm-gap: 3px; padding-bottom: 16px; }
+.completion-heatmap .panel-head .text-button { flex: none; }
+.heatmap-scroll { padding: 4px 22px 2px; overflow-x: auto; }
+/* Cells grow with the panel up to 18px and stay square; under 10px the grid scrolls sideways instead. */
+.heatmap {
+  width: 100%; min-width: calc(26px + var(--hm-weeks) * 13px); max-width: calc(26px + var(--hm-weeks) * 21px);
+  display: grid; grid-template-columns: 26px repeat(var(--hm-weeks), minmax(0, 1fr)); grid-template-rows: 18px;
+  column-gap: var(--hm-gap); row-gap: var(--hm-gap);
+}
+.heatmap-month { grid-row: 1; color: var(--text-subtle); font-size: var(--fs-xs); line-height: 18px; white-space: nowrap; }
+/* line-height 0: a label never makes its row taller than the cells, which shrink on narrow panels. */
+.heatmap-weekday { grid-column: 1; align-self: center; color: var(--text-subtle); font-size: 10.5px; line-height: 0; }
+.heatmap-cell { display: block; width: 100%; aspect-ratio: 1; border-radius: 2px; background: var(--hm-fill); }
+.heatmap-cell.level-0 { --hm-fill: color-mix(in srgb, var(--text) 7%, transparent); }
+.heatmap-cell.level-1 { --hm-fill: #166b29; }
+.heatmap-cell.level-2 { --hm-fill: #0a9122; }
+.heatmap-cell.level-3 { --hm-fill: #2fbf46; }
+.heatmap-cell.level-4 { --hm-fill: #7ee893; }
+.heatmap-cell.future { --hm-fill: transparent; }
+.heatmap .heatmap-cell:not(.future):hover, .heatmap-cell.active { outline: 1px solid var(--text-muted); outline-offset: 1px; }
+.heatmap-cell:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.heatmap-foot { padding: 10px 22px 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 18px; }
+.heatmap-readout { margin: 0; color: var(--text-subtle); font-size: var(--fs-sm); }
+.heatmap-readout strong { color: var(--text); font-weight: 600; }
+.heatmap-legend { display: inline-flex; align-items: center; gap: 4px; color: var(--text-subtle); font-size: var(--fs-xs); }
+.heatmap-legend span { margin: 0 4px; }
+.heatmap-legend .heatmap-cell { width: 11px; }
 
 /* -- Stage pipeline: SAVED → OFFER, closed outcomes on one muted line -- */
 .pipeline { padding-bottom: 18px; }
@@ -249,7 +300,7 @@ a.pipeline-step-body:hover { background: var(--surface-subtle); }
 }
 
 @media (max-width: 1000px) {
-  .dashboard-grid { grid-template-columns: 1fr; }
+  .dashboard-grid, .dashboard-charts { grid-template-columns: 1fr; }
   .next-strip-cards { grid-template-columns: 1fr; }
   .getting-started { grid-template-columns: 1fr; }
 }
@@ -283,4 +334,9 @@ a.pipeline-step-body:hover { background: var(--surface-subtle); }
   .task-weeks-label-long { display: none; }
   .task-weeks-label-short { display: inline; }
   .task-weeks .panel-head { flex-wrap: wrap; gap: 8px; }
+}
+
+@media (max-width: 580px) {
+  .week-donut-body, .heatmap-scroll, .heatmap-foot { padding-left: 16px; padding-right: 16px; }
+  .completion-heatmap .panel-head { flex-wrap: wrap; gap: 8px; }
 }

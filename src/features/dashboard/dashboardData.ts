@@ -223,3 +223,69 @@ export function buildTaskWeeks(apps: Application[], personalTasks: PersonalTask[
   personalTasks.forEach(task => add(task.startsAt, task.completedAt))
   return weeks
 }
+
+/** Weeks shown by the 'Hoạt động hoàn thành' heatmap, this week included (a year, like GitHub's). */
+const HEATMAP_WEEKS = 53
+
+export type CompletionDay = {
+  /** Local midnight. */
+  date: Date
+  count: number
+  /** After today: drawn as an empty slot, never counted. */
+  future: boolean
+}
+
+export type CompletionYear = {
+  /** HEATMAP_WEEKS columns, oldest first, each Sunday → Saturday. */
+  weeks: CompletionDay[][]
+  total: number
+  /** Upper bounds of colour levels 1-3; a count above the last one is level 4. */
+  thresholds: [number, number, number]
+}
+
+/**
+ * Tasks completed per day over the last HEATMAP_WEEKS weeks: every completed application task (dated or not) and
+ * every completed personal task, on the local day of its completedAt.
+ */
+export function buildCompletionYear(apps: Application[], personalTasks: PersonalTask[], now: Date): CompletionYear {
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  const firstSunday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - today.getDay() - (HEATMAP_WEEKS - 1) * 7)
+  const weeks: CompletionDay[][] = Array.from({ length: HEATMAP_WEEKS }, (_, week) => Array.from({ length: 7 }, (_, day) => {
+    const date = new Date(firstSunday.getFullYear(), firstSunday.getMonth(), firstSunday.getDate() + week * 7 + day)
+    return { date, count: 0, future: date.getTime() > today.getTime() }
+  }))
+  const firstTime = firstSunday.getTime()
+  let total = 0
+  const add = (completedAt?: string) => {
+    if (!completedAt) return
+    const done = new Date(completedAt)
+    if (Number.isNaN(done.getTime())) return
+    const doneDay = new Date(done.getFullYear(), done.getMonth(), done.getDate()).getTime()
+    // Rounded whole days, so a daylight-saving shift never moves a task to another day.
+    const index = Math.round((doneDay - firstTime) / DAY_MS)
+    const day = weeks[Math.floor(index / 7)]?.[index % 7]
+    if (!day || index < 0 || day.future) return
+    day.count += 1
+    total += 1
+  }
+  apps.forEach(app => app.tasks.forEach(task => add(task.completedAt)))
+  personalTasks.forEach(task => add(task.completedAt))
+  return { weeks, total, thresholds: levelThresholds(weeks.flat().map(day => day.count).filter(count => count > 0)) }
+}
+
+/** Quartiles of the active days' counts (as GitHub does), kept strictly increasing so all four levels stay reachable. */
+function levelThresholds(counts: number[]): [number, number, number] {
+  const sorted = [...counts].sort((a, b) => a - b)
+  const at = (share: number) => sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * share))] : 1
+  const first = Math.max(1, at(0.25))
+  const second = Math.max(first + 1, at(0.5))
+  const third = Math.max(second + 1, at(0.75))
+  return [first, second, third]
+}
+
+/** Colour level 0-4 of a day's count. */
+export function completionLevel(count: number, thresholds: CompletionYear['thresholds']) {
+  if (count <= 0) return 0
+  const index = thresholds.findIndex(bound => count <= bound)
+  return index === -1 ? 4 : index + 1
+}
