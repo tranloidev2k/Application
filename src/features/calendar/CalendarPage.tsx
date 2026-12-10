@@ -11,6 +11,7 @@ import { calendarDateKey } from '../../utils/date'
 import { withEventColor } from '../../utils/eventColors'
 import { uid } from '../../utils/id'
 import { ConfirmModal } from '../../components/ui/ConfirmModal'
+import { AgendaView } from './AgendaView'
 import { CalendarTaskModal } from './CalendarTaskModal'
 import { CalendarToolbar } from './CalendarToolbar'
 import {
@@ -72,11 +73,13 @@ export function CalendarPage({ applications, ready, navigate, updateApplication,
 
   const todayKey = calendarDateKey(now)
   const weekDays = weekDaysOf(cursor)
-  const visibleDays = view === 'month' ? monthGridDays(cursor) : weekDays
-  const showingToday = view === 'month'
+  // 'Danh sách' pages by month, like 'Tháng'.
+  const byMonth = view !== 'week'
+  const visibleDays = byMonth ? monthGridDays(cursor) : weekDays
+  const showingToday = byMonth
     ? cursor.getFullYear() === now.getFullYear() && cursor.getMonth() === now.getMonth()
     : todayKey >= calendarDateKey(visibleDays[0]) && todayKey <= calendarDateKey(visibleDays[visibleDays.length - 1])
-  const title = view === 'month' ? monthTitle(cursor) : weekTitle(weekDays[0], weekDays[6])
+  const title = byMonth ? monthTitle(cursor) : weekTitle(weekDays[0], weekDays[6])
 
   const setCalendarUrl = (nextView: CalendarView, nextCursor: Date) => {
     if (nextView === view && calendarDateKey(nextCursor) === calendarDateKey(cursor)) return
@@ -89,7 +92,7 @@ export function CalendarPage({ applications, ready, navigate, updateApplication,
   }
   const step = (direction: 1 | -1) => {
     const next = new Date(cursor)
-    if (view === 'month') {
+    if (byMonth) {
       // Keep the day of month, clamped to the target month's length (31 Jan + 1 month is 28/29 Feb, not 3 Mar).
       next.setDate(1)
       next.setMonth(next.getMonth() + direction)
@@ -157,7 +160,17 @@ export function CalendarPage({ applications, ready, navigate, updateApplication,
         onView={nextView => setCalendarUrl(nextView, cursor)}
         onAdd={() => openCreate(new Date())}
       />
-      {view === 'month'
+      {view === 'list' && <AgendaView
+        cursor={cursor}
+        byDay={byDay}
+        deadlinesByDay={deadlinesByDay}
+        todayKey={todayKey}
+        onOpenEvent={openEvent}
+        onOpenDeadline={openDeadline}
+        onToggle={toggleTask}
+        onCreate={openCreateOnDay}
+      />}
+      {view === 'list' ? null : view === 'month'
         ? <MonthView cursor={cursor} byDay={byDay} deadlinesByDay={deadlinesByDay} todayKey={todayKey} handlers={monthHandlers} onMove={moveEvent} />
         : <WeekView
           days={weekDays}
