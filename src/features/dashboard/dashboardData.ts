@@ -177,3 +177,49 @@ export function greetingFor(now: Date) {
   if (hour >= 12 && hour < 18) return 'Chào buổi chiều'
   return 'Chào buổi tối'
 }
+
+/** Weeks shown by the 'Công việc theo tuần' chart: WEEKS_BEFORE past weeks, this week and WEEKS_AFTER coming weeks. */
+const WEEKS_BEFORE = 6
+const WEEKS_AFTER = 1
+
+/** One week of the task chart. A task counts in the week of its due time (personal tasks: their start). */
+export type TaskWeek = {
+  /** Sunday 00:00 local, like the calendar's weeks. */
+  start: Date
+  /** Saturday of the same week. */
+  end: Date
+  current: boolean
+  done: number
+  /** Not done, due now or later. */
+  open: number
+  /** Not done, due before now. */
+  overdue: number
+}
+
+/**
+ * Application tasks with a due time and personal tasks, counted per week as done / open / overdue, oldest week first.
+ * Undated application tasks have no week and stay out (as on the rest of the dashboard).
+ */
+export function buildTaskWeeks(apps: Application[], personalTasks: PersonalTask[], now: Date): TaskWeek[] {
+  const thisWeek = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay())
+  const weeks: TaskWeek[] = Array.from({ length: WEEKS_BEFORE + 1 + WEEKS_AFTER }, (_, index) => {
+    const start = new Date(thisWeek.getFullYear(), thisWeek.getMonth(), thisWeek.getDate() + (index - WEEKS_BEFORE) * 7)
+    const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6)
+    return { start, end, current: index === WEEKS_BEFORE, done: 0, open: 0, overdue: 0 }
+  })
+  const firstTime = weeks[0].start.getTime()
+  const nowTime = now.getTime()
+  const add = (dueAt: string, completedAt?: string) => {
+    const due = new Date(dueAt)
+    const dueDay = new Date(due.getFullYear(), due.getMonth(), due.getDate()).getTime()
+    // Whole days since the first Sunday (rounded, so a daylight-saving shift never moves a task to another week).
+    const week = weeks[Math.floor(Math.round((dueDay - firstTime) / DAY_MS) / 7)]
+    if (!week || dueDay < firstTime) return
+    if (completedAt) week.done += 1
+    else if (due.getTime() < nowTime) week.overdue += 1
+    else week.open += 1
+  }
+  apps.forEach(app => app.tasks.forEach(task => { if (task.dueAt) add(task.dueAt, task.completedAt) }))
+  personalTasks.forEach(task => add(task.startsAt, task.completedAt))
+  return weeks
+}

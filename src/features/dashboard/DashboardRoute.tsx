@@ -10,7 +10,7 @@ import { uid } from '../../utils/id'
 import { CALENDAR_VISITED_FLAG, ONBOARDING_DISMISSED_FLAG, writeStoredFlag } from '../../utils/storedFlag'
 import { completeJobTask, undoCompleteJobTask } from '../../utils/tasks'
 import { Dashboard } from './Dashboard'
-import { buildDashboardData, buildNextActions, groupTasks, personalTaskItems, TaskItem } from './dashboardData'
+import { buildDashboardData, buildNextActions, buildTaskWeeks, groupTasks, personalTaskItems, TaskItem } from './dashboardData'
 import { DashboardSkeleton } from './DashboardSkeleton'
 import { buildSetupSteps } from './onboardingSteps'
 
@@ -30,6 +30,7 @@ export function DashboardRoute() {
   const data = useMemo(() => buildDashboardData(applications, now), [applications, now])
   const nextActions = useMemo(() => buildNextActions(data, now), [data, now])
   const taskGroups = useMemo(() => groupTasks([...data.dueTasks, ...personalTaskItems(personalTasks.tasks, now)], now), [data, personalTasks.tasks, now])
+  const taskWeeks = useMemo(() => buildTaskWeeks(data.apps, personalTasks.tasks, now), [data.apps, personalTasks.tasks, now])
   const setupSteps = useMemo(() => buildSetupSteps(data.apps, personalTasks.tasks.length, calendarVisited), [data.apps, personalTasks.tasks.length, calendarVisited])
 
   const { save: savePersonalTask } = personalTasks
@@ -56,6 +57,7 @@ export function DashboardRoute() {
     now={now}
     nextActions={nextActions}
     taskGroups={taskGroups}
+    taskWeeks={taskWeeks}
     setupSteps={setupSteps}
     showSetupCard={!setupDismissed && data.apps.length > 0 && setupSteps.some(step => !step.done)}
     onDismissSetup={dismissSetup}
