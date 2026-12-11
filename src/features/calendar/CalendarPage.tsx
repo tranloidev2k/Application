@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
+import { useCreateHandler } from '../../components/create/createRequest'
 import { Application } from '../../types'
 import type { ToastFn, UpdateApplicationFn } from '../../context/AppDataContext'
 import { useMinuteClock } from '../../hooks/useMinuteClock'
@@ -76,6 +77,7 @@ export function CalendarPage({ applications, ready, navigate, updateApplication,
   const openDayList = useCallback((day: Date, events: CalendarEvent[], deadlines: CalendarDeadline[], opener: HTMLElement) => {
     setDayList({ day, events, deadlines, anchor: opener.getBoundingClientRect(), opener })
   }, [])
+  useCreateHandler('task', () => openCreate(new Date()))
   const monthHandlers = { onCreate: openCreateOnDay, onOpenEvent: openEvent, onOpenDeadline: openDeadline, onToggle: toggleTask, onMore: openDayList }
 
   return <div className="page calendar-page">
@@ -87,7 +89,6 @@ export function CalendarPage({ applications, ready, navigate, updateApplication,
         onToday={() => setCalendarUrl(view, new Date())}
         onStep={step}
         onView={nextView => setCalendarUrl(nextView, cursor)}
-        onAdd={() => openCreate(new Date())}
       />
       {personalStatus === 'loading' && <div className="calendar-loading-bar" role="status"><span className="sr-only">Đang tải lịch…</span></div>}
       {(personalStatus === 'error' || personalStatus === 'retrying') && <LoadError

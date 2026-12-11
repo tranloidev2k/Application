@@ -71,8 +71,16 @@
 .dashboard-aside { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-200); }
 /* Beside a long task list, the right column stays in view while the list scrolls. */
 .dashboard-main > :last-child { position: sticky; top: 16px; }
-.dashboard-stats { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-200); }
-.dashboard-stats > .dashboard-section-title { margin-bottom: calc(-1 * var(--space-050)); }
+.dashboard-stats { min-width: 0; }
+.dashboard-stats-summary { width: fit-content; padding: var(--space-050) var(--space-100) var(--space-050) 0; display: flex; align-items: center; gap: var(--space-050); border-radius: var(--r-sm); color: var(--color-text-muted); list-style: none; cursor: pointer; }
+.dashboard-stats-summary::-webkit-details-marker { display: none; }
+.dashboard-stats-summary .dashboard-section-title { margin: 0; }
+.dashboard-stats-summary:hover { color: var(--color-text); }
+.dashboard-stats-chevron { transform: rotate(-90deg); transition: transform .15s ease; }
+.dashboard-stats[open] .dashboard-stats-chevron { transform: none; }
+/* Pipeline across the top, then this week's ring beside the weekly columns, then the year. */
+.dashboard-stats-body { margin-top: var(--space-100); display: grid; grid-template-columns: minmax(260px, 1fr) minmax(0, 2.2fr); align-items: start; gap: var(--space-200); }
+.dashboard-stats-body > .pipeline, .dashboard-stats-body > .completion-heatmap { grid-column: 1 / -1; }
 .panel-list { margin: 0; padding: 0; list-style: none; }
 .panel-list > li { border-top: 1px solid var(--color-border); }
 
@@ -300,6 +308,7 @@ a.pipeline-step-body:hover { background: var(--color-surface-subtle); }
 @media (max-width: 1000px) {
   .dashboard-main { grid-template-columns: 1fr; }
   .dashboard-main > :last-child { position: static; }
+  .dashboard-stats-body { grid-template-columns: minmax(0, 1fr); }
   .next-strip-cards { grid-template-columns: 1fr; }
 }
 

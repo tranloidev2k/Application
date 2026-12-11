@@ -3,6 +3,7 @@
 import { ReactNode, useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { routeFromPathname } from '../../utils/routes'
+import { CommandMenuProvider } from '../command/CommandMenu'
 import { Sidebar } from './Sidebar'
 import { Topbar } from './Topbar'
 
@@ -20,6 +21,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   useEffect(() => localStorage.setItem(SIDEBAR_STORAGE_KEY, String(sidebarCollapsed)), [sidebarCollapsed])
 
   return (
+    <CommandMenuProvider>
     <div className="app-shell">
       <Sidebar route={route} open={mobileNav} close={() => setMobileNav(false)} collapsed={sidebarCollapsed} toggleCollapsed={() => setSidebarCollapsed(value => !value)} />
       <div className={`app-main ${sidebarCollapsed ? 'sidebar-collapsed' : ''}`}>
@@ -27,5 +29,6 @@ export function AppShell({ children }: { children: ReactNode }) {
         <main>{children}</main>
       </div>
     </div>
+    </CommandMenuProvider>
   )
 }

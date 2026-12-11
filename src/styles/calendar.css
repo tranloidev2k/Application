@@ -1,10 +1,10 @@
 @layer pages {
 /* ---- 5.5 Calendar ---- */
 
-/* -- Page and shell. ≥851px: the page fills the viewport under the 72px topbar and each grid scrolls inside it. -- */
+/* -- Page and shell. ≥851px: the page fills the viewport under the 56px topbar and each grid scrolls inside it. -- */
 .calendar-page { max-width: none; padding: var(--space-100) var(--space-150) var(--space-150); background: var(--color-border); }
 .calendar-shell {
-  min-height: calc(100vh - 124px); display: flex; flex-direction: column; overflow: hidden;
+  min-height: calc(100vh - var(--topbar-height) - 52px); display: flex; flex-direction: column; overflow: hidden;
   border: 1px solid var(--color-border-strong); border-radius: var(--r-lg); background: var(--color-surface); box-shadow: var(--shadow-sm);
 }
 
@@ -21,7 +21,6 @@
 .today-button.is-current { border-color: var(--color-border); background: var(--color-surface-subtle); color: var(--color-text-subtle); }
 .today-button.is-current:hover { border-color: var(--color-border-strong); color: var(--color-text-muted); }
 .calendar-toolbar-actions { display: flex; align-items: center; gap: var(--space-150); }
-.calendar-toolbar-actions > .btn-primary { border-radius: var(--r-md); }
 
 /* Event kinds: one set of tones for the legend, month chips, week blocks, popovers and the day list. */
 .calendar-legend-item.task, .calendar-event-row.task, .day-events-item.task { --kind-fg: var(--color-event-task-fg); --kind-bg: var(--color-event-task-bg); --kind-line: var(--color-event-task-line); }
@@ -252,8 +251,8 @@
 /* -- Desktop: fixed-height page, the month weeks scroll under the sticky weekday row instead of being clipped. -- */
 @media (min-width: 851px) {
   .calendar-page {
-    height: calc(100vh - 72px);
-    height: calc(100dvh - 72px);
+    height: calc(100vh - var(--topbar-height));
+    height: calc(100dvh - var(--topbar-height));
     overflow: hidden;
   }
   .calendar-shell { width: 100%; height: 100%; min-height: 0; }
@@ -277,7 +276,6 @@
   .calendar-navigation { flex: 1 1 100%; min-width: 0; gap: var(--space-050); }
   .calendar-navigation .today-button { padding: 0 var(--space-150); }
   .calendar-navigation h1 { min-width: 0; margin-left: var(--space-050); overflow: hidden; font-size: var(--font-size-300); text-overflow: ellipsis; }
-  .calendar-toolbar-actions > .btn-primary { padding: 0 var(--space-150); }
   .calendar-legend { display: none; }
 }
 }

@@ -11,7 +11,7 @@ const SOURCES = ['LinkedIn', 'Website công ty', 'Referral', 'TopCV']
 /** Section 02: where, from where, how much and until when. */
 export function DetailsSection({ draft, set }: { draft: ApplicationDraft; set: (field: DraftField, value: string) => void }) {
   const sourcesId = useId()
-  return <FormSection number="02" title="Chi tiết" description="Hạn nộp hồ sơ sẽ được nhắc trên trang Tổng quan.">
+  return <FormSection number="02" title="Chi tiết" description="Hạn nộp hồ sơ sẽ được nhắc trên trang Hôm nay.">
     <div className="form-grid two">
       <Field label="Địa điểm">
         {control => <div className="input-icon">

@@ -1,10 +1,10 @@
-import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { CalendarView } from './calendarUtils'
 import { CalendarLegend } from './CalendarLegend'
-import { Button, buttonClass } from '../../components/ui/Button'
+import { buttonClass } from '../../components/ui/Button'
 
-/** Period navigation and title, the colour legend, the Tháng/Tuần switch and 'Thêm việc'. */
-export function CalendarToolbar({ view, title, showingToday, onToday, onStep, onView, onAdd }: {
+/** Period navigation and title, the colour legend, and the Tháng/Tuần switch. New tasks come from the topbar's 'Tạo' menu. */
+export function CalendarToolbar({ view, title, showingToday, onToday, onStep, onView }: {
   view: CalendarView
   title: string
   /** Today is inside the visible range, so 'Hôm nay' is shown muted. */
@@ -12,7 +12,6 @@ export function CalendarToolbar({ view, title, showingToday, onToday, onStep, on
   onToday: () => void
   onStep: (direction: 1 | -1) => void
   onView: (view: CalendarView) => void
-  onAdd: () => void
 }) {
   const unit = view === 'month' ? 'Tháng' : 'Tuần'
   return <div className="calendar-toolbar"><div className="calendar-toolbar-row">
@@ -28,7 +27,6 @@ export function CalendarToolbar({ view, title, showingToday, onToday, onStep, on
         <button type="button" aria-pressed={view === 'month'} onClick={() => onView('month')}>Tháng</button>
         <button type="button" aria-pressed={view === 'week'} onClick={() => onView('week')}>Tuần</button>
       </div>
-      <Button variant="primary" onClick={onAdd}><Plus size={18} aria-hidden="true" /> Thêm việc</Button>
     </div>
   </div></div>
 }

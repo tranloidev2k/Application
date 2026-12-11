@@ -277,16 +277,53 @@ button.chip:hover { border-color: var(--color-border-input); color: var(--color-
 /* The state lives in the dot: amber while only on this device, teal once synced. */
 .demo-chip .sync-dot { background: var(--color-warning); }
 .demo-chip.connected .sync-dot { background: var(--color-accent); }
-/* Topbar sync status: a link to the account page. States: .connecting (neutral), .connected (green), .offline (amber). */
-.sync-chip { min-height: 32px; border: 1px solid transparent; text-decoration: none; transition: border-color .15s ease; }
-.sync-chip:hover { border-color: var(--color-border-strong); color: var(--color-text); }
-.sync-chip.connecting { background: var(--color-bg); color: var(--color-text-muted); }
+/* Topbar sync status: a dot beside the title that links to the account page; its label shows on hover and focus.
+   States: .connecting (spinner), .connected (green), .offline (amber). */
+.sync-chip { flex: none; min-width: 24px; height: 24px; padding: 0 var(--space-050); display: inline-flex; align-items: center; justify-content: center; gap: var(--space-050); border-radius: var(--r-md); color: var(--color-text-subtle); font-size: var(--font-size-100); font-weight: 500; text-decoration: none; white-space: nowrap; }
+.sync-chip .sync-dot { background: var(--color-warning); }
+.sync-chip.connected .sync-dot { background: var(--color-success); }
+.sync-chip .sync-label { display: none; }
+.sync-chip:hover, .sync-chip:focus-visible { background: var(--color-surface-subtle); color: var(--color-text-muted); }
+.sync-chip:hover .sync-label, .sync-chip:focus-visible .sync-label { display: inline; }
 .sync-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: currentColor; }
+
+/* -- Keyboard key label -- */
+.kbd { min-width: 20px; height: 20px; padding: 0 var(--space-050); display: inline-grid; place-items: center; border: 1px solid var(--color-border-strong); border-radius: var(--r-sm); background: var(--color-surface-subtle); color: var(--color-text-subtle); font: 500 var(--font-size-100)/1 var(--font-sans); white-space: nowrap; }
+
+/* -- Create menu (topbar) -- */
+.create-menu { position: relative; }
+.create-trigger { gap: var(--space-050); }
+.create-chevron { margin-left: calc(-1 * var(--space-050) / 2); opacity: .8; }
+.create-dropdown { right: 0; top: calc(100% + var(--space-050)); min-width: 200px; }
+.create-dropdown .menu-item svg { color: var(--color-text-subtle); }
+
+/* -- Command menu (Ctrl/Cmd+K) -- */
+.modal-backdrop.command-backdrop { place-items: start center; padding-top: min(15vh, 120px); }
+.command-menu { width: min(600px, 100%); max-height: min(520px, calc(100vh - 48px)); display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--color-border); border-radius: var(--r-lg); background: var(--color-surface); box-shadow: var(--shadow-lg); animation: rise .15s ease; }
+.command-menu:focus { outline: 0; }
+.command-input { padding: 0 var(--space-200); display: flex; align-items: center; gap: var(--space-150); border-bottom: 1px solid var(--color-border); color: var(--color-text-subtle); }
+.command-input input { flex: 1; min-width: 0; height: 52px; border: 0; background: transparent; color: var(--color-text); font: inherit; font-size: var(--font-size-300); outline: 0; }
+.command-input input::placeholder { color: var(--color-text-subtle); }
+.command-list { flex: 1; min-height: 0; padding: var(--space-050) var(--space-100) var(--space-100); overflow-y: auto; overscroll-behavior: contain; }
+.command-group { padding: var(--space-150) var(--space-100) var(--space-050); color: var(--color-text-subtle); font-size: var(--font-size-100); font-weight: 600; }
+.command-item { min-height: 40px; padding: 0 var(--space-100); display: flex; align-items: center; gap: var(--space-150); border-radius: var(--r-md); color: var(--color-text); font-size: var(--font-size-200); cursor: pointer; }
+.command-item > svg { flex: none; color: var(--color-text-subtle); }
+.command-item[aria-selected="true"] { background: var(--color-nav-active); }
+.command-item[aria-selected="true"] > svg { color: var(--color-accent); }
+.command-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.command-hint { flex: none; color: var(--color-text-subtle); font-size: var(--font-size-100); }
+.command-empty { margin: 0; padding: var(--space-400) var(--space-200); color: var(--color-text-subtle); font-size: var(--font-size-200); text-align: center; }
+.command-foot { padding: var(--space-100) var(--space-200); display: flex; gap: var(--space-200); border-top: 1px solid var(--color-border); color: var(--color-text-subtle); font-size: var(--font-size-100); }
+.command-foot span { display: inline-flex; align-items: center; gap: var(--space-050); }
+@media (max-width: 580px) {
+  .modal-backdrop.command-backdrop { padding: var(--space-100); }
+  .command-foot { display: none; }
+}
 .spin { animation: spin 1s linear infinite; }
 
 /* -- Skeleton -- */
 .skeleton { display: block; min-height: 12px; border-radius: var(--r-sm); background: linear-gradient(90deg, var(--color-bg) 25%, var(--color-border) 37%, var(--color-bg) 63%); background-size: 400% 100%; color: transparent; animation: shimmer 1.4s ease infinite; }
-/* Detail/edit loading page: mirrors .detail-hero (with the stepper), .info-grid and .tabs so the real page lands without a jump. */
+/* Detail/edit loading page: mirrors .detail-hero (with the stepper), .tabs and the 'Chi tiết' rows so the real page lands without a jump. */
 /* Pieces that sit on the page background need a darker base than var(--color-bg) to be visible. */
 .detail-skeleton > .skeleton, .detail-skeleton .detail-hero .skeleton { background-image: linear-gradient(90deg, var(--color-border) 25%, var(--color-border-strong) 37%, var(--color-border) 63%); }
 .detail-skeleton .sk-back { width: 150px; height: 14px; margin-bottom: var(--space-300); }

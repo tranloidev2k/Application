@@ -1,16 +1,19 @@
 'use client'
 
 import { DragEvent, useEffect, useMemo, useRef, useState } from 'react'
-import { Application, Status, STATUSES } from '../../../types'
+import { ChevronsLeft, ChevronsRight } from 'lucide-react'
+import { Application, Status, STATUS_META, STATUSES } from '../../../types'
 import { useScrollEdges } from '../../../hooks/useScrollEdges'
 import type { PendingStatusChange } from '../useStatusChange'
 import { boardCardLinkId, BoardCardHandlers } from './BoardCard'
-import { BoardColumn, boardRailToggleId, ColumnDropHandlers } from './BoardColumn'
+import { BoardColumn, ColumnDropHandlers } from './BoardColumn'
 
-/** Full columns, in pipeline order. */
-const OPEN_COLUMNS: Status[] = ['SAVED', 'APPLIED', 'SCREENING', 'INTERVIEW', 'OFFER']
-/** Closed outcomes: collapsed rails that open on click or while a drag hovers them. */
-const RAIL_COLUMNS: Status[] = ['REJECTED', 'WITHDRAWN']
+/** Columns for applications still in play, in pipeline order. Empty ones are hidden unless a card is being dragged. */
+const OPEN_COLUMNS: Status[] = ['SAVED', 'APPLIED', 'SCREENING', 'INTERVIEW']
+/** Outcomes, kept together in one collapsed 'Đã kết thúc' group that opens on click or while a drag hovers it. */
+const CLOSED_STATUSES: Status[] = ['OFFER', 'REJECTED', 'WITHDRAWN']
+/** The id of the group's toggle, where focus lands when a card moves into the collapsed group. */
+const CLOSED_TOGGLE_ID = 'board-closed-toggle'
 
 function groupByStatus(items: Application[]) {
   const groups = Object.fromEntries(STATUSES.map(status => [status, [] as Application[]])) as Record<Status, Application[]>
@@ -30,24 +33,30 @@ function leftElement(event: DragEvent<HTMLElement>) {
  * The applications grouped into status columns. Cards move by drag and drop or by each card's status menu; both go
  * through `onMove` (useStatusChange), so the applied-date rule, the history entry and the undo toast are the same as
  * everywhere else. A drop on the card's own column does nothing. Cards keep the order of `items` (the current sort).
+ * Columns with no cards are hidden (all come back while a card is dragged, so it can go anywhere), and a status filter
+ * hides the other columns.
  */
-export function ApplicationBoard({ items, now, navigate, onMove, pending }: {
+export function ApplicationBoard({ items, statuses, now, navigate, onOpen, onMove, pending }: {
   items: Application[]
+  /** The status filter; empty means every status. */
+  statuses: Status[]
   now: Date
   navigate: (to: string) => void
+  onOpen: (app: Application) => void
   onMove: (app: Application, status: Status) => void
   pending: PendingStatusChange | null
 }) {
   const groups = useMemo(() => groupByStatus(items), [items])
   const [draggingId, setDraggingId] = useState<string | null>(null)
   const [dropTarget, setDropTarget] = useState<Status | null>(null)
-  const [openRails, setOpenRails] = useState<Status[]>([])
+  const [closedOpen, setClosedOpen] = useState(false)
+  const [closedHover, setClosedHover] = useState(false)
   const [boardRef, overflow] = useScrollEdges<HTMLDivElement>()
   // The dragged card, set synchronously in dragstart for the drag handlers; `draggingId` only drives the styling.
   const dragRef = useRef<Application | null>(null)
   const dragTimerRef = useRef(0)
   // A card moved from its status menu is re-mounted in another column; focus follows it there (or to the collapsed
-  // rail it went into).
+  // 'Đã kết thúc' toggle).
   const focusAfterMoveRef = useRef<PendingStatusChange | null>(null)
 
   useEffect(() => {
@@ -55,7 +64,7 @@ export function ApplicationBoard({ items, now, navigate, onMove, pending }: {
     if (!target) return
     if (items.find(app => app.id === target.applicationId)?.status !== target.status) return
     focusAfterMoveRef.current = null
-    const landed = document.getElementById(boardCardLinkId(target.applicationId)) ?? document.getElementById(boardRailToggleId(target.status))
+    const landed = document.getElementById(boardCardLinkId(target.applicationId)) ?? document.getElementById(CLOSED_TOGGLE_ID)
     landed?.focus()
   }, [items])
 
@@ -76,10 +85,12 @@ export function ApplicationBoard({ items, now, navigate, onMove, pending }: {
     dragRef.current = null
     setDraggingId(null)
     setDropTarget(null)
+    setClosedHover(false)
   }
 
   const cards: BoardCardHandlers = {
     navigate,
+    onOpen,
     onDragStart: app => {
       dragRef.current = app
       focusAfterMoveRef.current = null
@@ -116,7 +127,7 @@ export function ApplicationBoard({ items, now, navigate, onMove, pending }: {
     },
   })
 
-  const column = (status: Status, rail?: boolean) => <BoardColumn
+  const column = (status: Status, section?: boolean) => <BoardColumn
     key={status}
     status={status}
     apps={groups[status]}
@@ -124,21 +135,54 @@ export function ApplicationBoard({ items, now, navigate, onMove, pending }: {
     dropTarget={dropTarget === status}
     draggingId={draggingId}
     ghostTitle={pending?.status === status ? items.find(app => app.id === pending.applicationId)?.jobTitle : undefined}
-    rail={rail ? {
-      expanded: openRails.includes(status) || dropTarget === status,
-      pinned: openRails.includes(status),
-      onToggle: () => setOpenRails(current => current.includes(status) ? current.filter(item => item !== status) : [...current, status]),
-    } : undefined}
+    section={section}
     drop={dropHandlers(status)}
     cards={cards}
   />
 
+  const dragging = !!draggingId
+  const filtered = (status: Status) => !statuses.length || statuses.includes(status)
+  const shown = (status: Status) => dragging || (filtered(status) && (groups[status].length > 0 || pending?.status === status))
+  const openColumns = OPEN_COLUMNS.filter(shown)
+  const hiddenEmpty = OPEN_COLUMNS.filter(status => filtered(status) && !shown(status))
+  const closedStatuses = CLOSED_STATUSES.filter(shown)
+  const closedCount = CLOSED_STATUSES.reduce((sum, status) => sum + (filtered(status) ? groups[status].length : 0), 0)
+  const closedExpanded = closedOpen || closedHover
+  // Everything filtered sits in the closed group: there is nothing else to show, so it opens.
+  const onlyClosed = !openColumns.length && closedStatuses.length > 0
+  const expanded = closedExpanded || onlyClosed
+
+  const toggleClosed = () => {
+    setClosedOpen(open => !open)
+    window.requestAnimationFrame(() => document.getElementById(CLOSED_TOGGLE_ID)?.focus())
+  }
+
   return <section className="panel board-panel" aria-label="Bảng trạng thái">
+    {hiddenEmpty.length > 0 && <p className="board-hidden-note">Đang ẩn cột trống: {hiddenEmpty.map(status => STATUS_META[status].label).join(', ')}</p>}
     <div className="board-layout">
       <div className={`board-viewport ${overflow.start ? 'overflow-start' : ''} ${overflow.end ? 'overflow-end' : ''}`}>
-        <div ref={boardRef} className="board">{OPEN_COLUMNS.map(status => column(status))}</div>
+        <div ref={boardRef} className="board">{openColumns.map(status => column(status))}</div>
       </div>
-      <div className="board-rails">{RAIL_COLUMNS.map(status => column(status, true))}</div>
+      {closedStatuses.length > 0 && <div
+        className={`board-column board-closed ${expanded ? 'expanded' : ''}`}
+        onDragOver={() => { if (dragRef.current) setClosedHover(true) }}
+        onDragLeave={event => { if (leftElement(event)) setClosedHover(false) }}
+      >
+        {expanded ? <>
+          <div className="board-closed-head">
+            <h2 className="board-closed-title">Đã kết thúc</h2>
+            <span className="count-pill" aria-hidden="true">{closedCount}</span>
+            {!onlyClosed && <button type="button" id={CLOSED_TOGGLE_ID} className="icon-button board-closed-collapse" aria-expanded={true} aria-label="Thu gọn nhóm Đã kết thúc" title="Thu gọn" onClick={toggleClosed}>
+              <ChevronsRight size={16} aria-hidden="true" />
+            </button>}
+          </div>
+          <div className="board-closed-body">{closedStatuses.map(status => column(status, true))}</div>
+        </> : <button type="button" id={CLOSED_TOGGLE_ID} className="board-closed-toggle" aria-expanded={false} aria-label={`Đã kết thúc, ${closedCount} đơn. Mở rộng`} title="Nhận offer, Bị từ chối, Đã rút" onClick={toggleClosed}>
+          <ChevronsLeft size={16} aria-hidden="true" />
+          <span className="board-closed-label">Đã kết thúc</span>
+          <span className="count-pill">{closedCount}</span>
+        </button>}
+      </div>}
     </div>
   </section>
 }

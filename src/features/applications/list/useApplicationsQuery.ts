@@ -5,22 +5,25 @@ import { useSearchParams } from 'next/navigation'
 import { Application, Status } from '../../../types'
 import { countByStatus, matchesQuery, PAGE_SIZE, parsePage, parseSort, parseStatuses, sortApplications, SortKey } from './applicationsQuery'
 import type { ApplicationsView } from './useApplicationsView'
+import { parseQuickFilter, QUICK_FILTERS, QuickFilter, quickFilterTest } from './quickFilters'
 
 /**
- * Search, source, status, sort and page for /applications, initialised from the URL and mirrored back with
- * replaceState (view, q, status, source, sort, page). Status counts are taken after the search and source filters and
- * before the status filter. `page` is clamped to the last page by derivation, never by an effect.
- * The board uses `boardItems` (search, source and sort only); status and page stay in state (and the URL) untouched,
- * so switching back to the list restores them.
+ * Search, source, quick filter, status, sort and page for /applications, initialised from the URL and mirrored back
+ * with replaceState (view, q, quick, status, source, sort, page, peek). The list and the board apply the same filters.
+ * Quick-filter counts are taken after search and source; status counts after search, source and the quick filter,
+ * before the status filter. `page` (list only) is clamped to the last page by derivation, never by an effect.
  * While `paused` (data still loading) the URL is left untouched so a shared link survives the first render.
  */
-export function useApplicationsQuery(applications: Application[], paused: boolean, view: ApplicationsView) {
+export function useApplicationsQuery(applications: Application[], paused: boolean, view: ApplicationsView, now: Date) {
   const params = useSearchParams()
   const [query, setQueryState] = useState(() => params.get('q') || '')
   const [statuses, setStatusesState] = useState<Status[]>(() => parseStatuses(params.get('status')))
   const [source, setSourceState] = useState(() => params.get('source') || '')
+  const [quick, setQuickState] = useState<QuickFilter | ''>(() => parseQuickFilter(params.get('quick')))
   const [sort, setSortState] = useState<SortKey>(() => parseSort(params.get('sort')))
   const [page, setPage] = useState(() => parsePage(params.get('page')))
+  // The application open in the side peek; kept in the URL so a reload or a shared link reopens it.
+  const [peek, setPeek] = useState(() => params.get('peek') || '')
 
   const live = useMemo(() => applications.filter(app => !app.deletedAt), [applications])
   const sources = useMemo(() => {
@@ -28,10 +31,12 @@ export function useApplicationsQuery(applications: Application[], paused: boolea
     if (source) values.add(source)
     return [...values].sort((a, b) => a.localeCompare(b, 'vi'))
   }, [live, source])
-  const searched = useMemo(() => live.filter(app => matchesQuery(app, query) && (!source || app.source === source)), [live, query, source])
+  const sourced = useMemo(() => live.filter(app => matchesQuery(app, query) && (!source || app.source === source)), [live, query, source])
+  const quickCounts = useMemo(() => Object.fromEntries(QUICK_FILTERS.map(({ value }) => [value, sourced.filter(quickFilterTest(value, now)).length])) as Record<QuickFilter, number>, [sourced, now])
+  const searched = useMemo(() => quick ? sourced.filter(quickFilterTest(quick, now)) : sourced, [sourced, quick, now])
   const statusCounts = useMemo(() => countByStatus(searched), [searched])
-  const boardItems = useMemo(() => sortApplications(searched, sort), [searched, sort])
-  const filtered = useMemo(() => statuses.length ? boardItems.filter(app => statuses.includes(app.status)) : boardItems, [boardItems, statuses])
+  const sorted = useMemo(() => sortApplications(searched, sort), [searched, sort])
+  const filtered = useMemo(() => statuses.length ? sorted.filter(app => statuses.includes(app.status)) : sorted, [sorted, statuses])
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
   const current = Math.min(page, totalPages)
@@ -42,33 +47,33 @@ export function useApplicationsQuery(applications: Application[], paused: boolea
     const next = new URLSearchParams()
     if (view === 'board') next.set('view', 'board')
     if (query) next.set('q', query)
+    if (quick) next.set('quick', quick)
     if (statuses.length) next.set('status', statuses.join(','))
     if (source) next.set('source', source)
     if (sort !== 'updated') next.set('sort', sort)
     if (current > 1) next.set('page', String(current))
+    if (peek) next.set('peek', peek)
     window.history.replaceState({}, '', `/applications${next.size ? `?${next}` : ''}`)
-  }, [paused, view, query, statuses, source, sort, current])
+  }, [paused, view, query, quick, statuses, source, sort, current, peek])
 
   // Every filter change starts again from page 1.
   const setQuery = (value: string) => { setQueryState(value); setPage(1) }
   const setStatuses = (value: Status[]) => { setStatusesState(value); setPage(1) }
   const setSource = (value: string) => { setSourceState(value); setPage(1) }
+  const setQuick = (value: QuickFilter | '') => { setQuickState(value); setPage(1) }
   const setSort = (value: SortKey) => { setSortState(value); setPage(1) }
-  const clear = () => { setQueryState(''); setStatusesState([]); setSourceState(''); setSortState('updated'); setPage(1) }
-  /** The board's 'Xóa bộ lọc': only the filters the board applies, so the list's status and page survive. */
-  const clearSearch = () => { setQueryState(''); setSourceState(''); setPage(1) }
+  const clear = () => { setQueryState(''); setQuickState(''); setStatusesState([]); setSourceState(''); setSortState('updated'); setPage(1) }
 
   return {
-    live, sources, statusCounts, filtered, pageItems,
-    /** Every application left after search and source, in the current sort: the board's cards. */
-    boardItems,
-    /** Applications left after search and source, before the status filter ('Tất cả'). */
+    live, sources, quickCounts, statusCounts,
+    /** Every application left after all filters, in the current sort: the board's cards, and the list's pages. */
+    filtered, pageItems,
+    /** Applications left after search, source and the quick filter, before the status filter ('Tất cả'). */
     searchedCount: searched.length,
-    query, statuses, source, sort,
+    query, quick, statuses, source, sort, peek,
     page: current, totalPages,
-    filtersActive: Boolean(query || statuses.length || source || sort !== 'updated'),
-    searchActive: Boolean(query || source),
-    setQuery, setStatuses, setSource, setSort, setPage, clear, clearSearch,
+    filtersActive: Boolean(query || quick || statuses.length || source || sort !== 'updated'),
+    setQuery, setQuick, setStatuses, setSource, setSort, setPage, setPeek, clear,
   }
 }
 

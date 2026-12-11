@@ -16,6 +16,8 @@ export const boardCardLinkId = (id: string) => `board-card-${id}`
 
 export type BoardCardHandlers = {
   navigate: (to: string) => void
+  /** Opens the side peek. A modified click (new tab, new window) on the title keeps the link's own behaviour. */
+  onOpen: (app: Application) => void
   onDragStart: (app: Application) => void
   onDragEnd: () => void
   /** The status menu: the keyboard and touch way to move a card. */
@@ -25,9 +27,9 @@ export type BoardCardHandlers = {
 /**
  * One application on the board. The <article> is the drag source (a native <button> face would block HTML5 drag in
  * Firefox); the title is the real link, with draggable={false} so a drag that starts on it still moves the card.
- * A click on the card body opens the detail page, except right after a drag or on a control.
+ * A click on the card or its title opens the side peek, except right after a drag or on a control.
  */
-export function BoardCard({ app, now, dragging, navigate, onDragStart, onDragEnd, onMenuMove }: { app: Application; now: Date; dragging: boolean } & BoardCardHandlers) {
+export function BoardCard({ app, now, dragging, onOpen, onDragStart, onDragEnd, onMenuMove }: { app: Application; now: Date; dragging: boolean } & BoardCardHandlers) {
   const didDragRef = useRef(false)
   const href = `/applications/${app.id}`
   const linkId = boardCardLinkId(app.id)
@@ -46,7 +48,13 @@ export function BoardCard({ app, now, dragging, navigate, onDragStart, onDragEnd
   }
   const onCardClick = (event: MouseEvent<HTMLElement>) => {
     if (didDragRef.current || isInteractiveTarget(event.target) || window.getSelection()?.toString()) return
-    navigate(href)
+    onOpen(app)
+  }
+  const onTitleClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
+    event.preventDefault()
+    event.stopPropagation()
+    if (!didDragRef.current) onOpen(app)
   }
 
   return <article
@@ -58,7 +66,7 @@ export function BoardCard({ app, now, dragging, navigate, onDragStart, onDragEnd
     onClick={onCardClick}
   >
     <div className="board-card-head">
-      <Link id={linkId} className="board-card-title" href={href} draggable={false}>{app.jobTitle}</Link>
+      <Link id={linkId} className="board-card-title" href={href} draggable={false} onClick={onTitleClick}>{app.jobTitle}</Link>
       <StatusLozenge variant="icon" status={app.status} contextLabel={app.jobTitle} onChange={status => onMenuMove(app, status)} />
     </div>
     <div className="board-card-company">

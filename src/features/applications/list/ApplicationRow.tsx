@@ -15,28 +15,36 @@ export const applicationLinkId = (id: string) => `application-link-${id}`
 
 export type RowHandlers = {
   navigate: (to: string) => void
+  /** Opens the side peek. A modified click (new tab, new window) on the title keeps the link's own behaviour. */
+  onOpen: (app: Application) => void
   onStatusSelect: (app: Application, status: Status) => void
   onAddNext: (app: Application) => void
   onDelete: (app: Application) => void
 }
 
 /**
- * One table row. The title is the real link (keyboard and screen readers); clicking elsewhere on the row is a
- * mouse-only shortcut to the same page that ignores clicks on controls, menus, dialogs and text selection.
+ * One table row. The title is the real link (keyboard and screen readers); a plain click on it, or anywhere else on
+ * the row, opens the side peek instead. Clicks on controls, menus, dialogs and text selection are ignored.
  */
-export function ApplicationRow({ app, now, navigate, onStatusSelect, onAddNext, onDelete }: { app: Application; now: Date } & RowHandlers) {
+export function ApplicationRow({ app, now, onOpen, onStatusSelect, onAddNext, onDelete }: { app: Application; now: Date } & RowHandlers) {
   const href = `/applications/${app.id}`
   const onRowClick = (event: MouseEvent<HTMLDivElement>) => {
     if (isInteractiveTarget(event.target)) return
     if (window.getSelection()?.toString()) return
-    navigate(href)
+    onOpen(app)
+  }
+  const onTitleClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
+    event.preventDefault()
+    event.stopPropagation()
+    onOpen(app)
   }
 
   return <div className="table-row" role="row" onClick={onRowClick}>
     <div className="job-cell" role="cell">
       <Monogram name={app.companyName} />
       <div className="job-copy">
-        <Link id={applicationLinkId(app.id)} className="job-title" href={href}>{app.jobTitle}</Link>
+        <Link id={applicationLinkId(app.id)} className="job-title" href={href} onClick={onTitleClick}>{app.jobTitle}</Link>
         <span className="job-meta">{[app.companyName, app.location].filter(Boolean).join(' · ')}</span>
       </div>
     </div>

@@ -2,13 +2,17 @@
 
 import Link from 'next/link'
 import { Plus, SearchX, X } from 'lucide-react'
-import { Status, STATUS_META } from '../../../types'
+import { STATUS_META } from '../../../types'
+import { QUICK_FILTERS } from './quickFilters'
+import type { ApplicationsQuery } from './useApplicationsQuery'
 import { buttonClass } from '../../../components/ui/Button'
 
 /** No application matches the current filters: say which ones, and offer to clear them. */
-export function FilteredEmpty({ query, statuses, source, onClear }: { query: string; statuses: Status[]; source: string; onClear: () => void }) {
+export function FilteredEmpty({ list }: { list: ApplicationsQuery }) {
+  const { query, quick, statuses, source, clear: onClear } = list
   const parts = [
     query.trim() && `“${query.trim()}”`,
+    quick && QUICK_FILTERS.find(filter => filter.value === quick)?.label,
     statuses.map(status => STATUS_META[status].label).join(', '),
     source && `nguồn ${source}`,
   ].filter(Boolean)

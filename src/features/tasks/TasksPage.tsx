@@ -17,6 +17,7 @@ import { listedDay, noteExcerpt, queryTaskItems, rowTime, SORT_OPTIONS, splitTit
 import { TasksListSkeleton } from './TasksSkeleton'
 import { TodaySummary } from './TodaySummary'
 import { useTaskListQuery } from './useTaskListQuery'
+import { useCreateHandler } from '../../components/create/createRequest'
 import { buttonClass } from '../../components/ui/Button'
 
 /** How long a task ticked off in 'Cần làm' stays in place (struck through) before it leaves, so the tick can be seen and undone. */
@@ -128,6 +129,7 @@ export function TasksPage({ applications, ready, navigate, updateApplication, to
 
   const moveOverdueToToday = () => moveEvents(movableOverdue.map(item => ({ event: item.event!, target: laterToday(item.start!, now) })))
   const addTask = () => openCreate(new Date())
+  useCreateHandler('task', addTask)
 
   const loadFailed = personalStatus === 'error' || personalStatus === 'retrying'
   const emptyText = loadFailed && !list.filtersActive ? 'Chưa có việc nào để hiện vì việc cá nhân chưa tải được.'
@@ -140,7 +142,6 @@ export function TasksPage({ applications, ready, navigate, updateApplication, to
     <PageHeader
       title="Danh sách công việc"
       subtitle={subtitle}
-      action={<button type="button" className={buttonClass('primary', 'md', 'tasks-add')} onClick={addTask}><Plus size={18} aria-hidden="true" /> Thêm việc</button>}
     />
     <div className="tasks-toolbar">
       <div className="segmented tasks-tabs" role="tablist" aria-label="Xem công việc">
@@ -224,7 +225,6 @@ export function TasksPage({ applications, ready, navigate, updateApplication, to
           </div>}
       </section>
     </>}
-    <button type="button" className={buttonClass('primary', 'md', 'tasks-fab')} aria-label="Thêm việc" onClick={addTask}><Plus size={22} aria-hidden="true" /></button>
     {overlays}
     {statusModal}
   </div>

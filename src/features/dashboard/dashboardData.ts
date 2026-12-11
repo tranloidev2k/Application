@@ -6,7 +6,7 @@ import { isActiveApplication } from '../../utils/status'
 
 const DAY_MS = 864e5
 const DEADLINE_WINDOW_DAYS = 3
-const FOLLOW_UP_AFTER_DAYS = 14
+export const FOLLOW_UP_AFTER_DAYS = 14
 
 export type InterviewItem = Interview & { app: Application }
 export type TaskItem =

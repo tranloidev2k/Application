@@ -9,7 +9,7 @@ import { Application } from '../../types'
 type Crumb = { label: string; href?: string }
 
 const PAGE_TITLES: Record<Route['page'], string> = {
-  dashboard: 'Tổng quan',
+  dashboard: 'Hôm nay',
   applications: 'Đơn ứng tuyển',
   detail: 'Đơn ứng tuyển',
   edit: 'Đơn ứng tuyển',

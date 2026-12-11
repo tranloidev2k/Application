@@ -1,6 +1,6 @@
 'use client'
 
-import { BriefcaseBusiness, CalendarDays, LayoutDashboard, ListTodo, PanelLeftClose, PanelLeftOpen, Settings, X } from 'lucide-react'
+import { BriefcaseBusiness, CalendarDays, ListTodo, House, PanelLeftClose, PanelLeftOpen, Settings, X } from 'lucide-react'
 import { useAppData } from '../../context/AppDataContext'
 import type { Route } from '../../utils/routes'
 import { isActiveApplication } from '../../utils/status'
@@ -16,10 +16,10 @@ export function Sidebar({ route, open, close, collapsed, toggleCollapsed }: { ro
   const overdueCount = ready ? countOverdueTasks(applications, new Date()) : 0
   const activeBadge: NavBadge | undefined = activeCount ? { count: activeCount, label: 'đơn đang hoạt động' } : undefined
   const overdueBadge: NavBadge | undefined = overdueCount ? { count: overdueCount, label: 'việc quá hạn', tone: 'danger' } : undefined
-  // Overview first (it is also '/'), then the daily work (the to-do list, where overdue items are pinned on top, and the
+  // 'Hôm nay' first (it is also '/'), then the daily work (the to-do list, where overdue items are pinned on top, and the
   // calendar), then the applications those tasks come from.
   const items = [
-    { label: 'Tổng quan', icon: LayoutDashboard, href: '/', active: route.page === 'dashboard' },
+    { label: 'Hôm nay', icon: House, href: '/', active: route.page === 'dashboard' },
     { label: 'Công việc', icon: ListTodo, href: '/tasks', active: route.page === 'tasks', badge: overdueBadge },
     { label: 'Lịch công việc', icon: CalendarDays, href: '/calendar', active: route.page === 'calendar' },
     { label: 'Đơn ứng tuyển', icon: BriefcaseBusiness, href: '/applications', active: ['applications', 'detail', 'edit', 'new'].includes(route.page), badge: activeBadge },
