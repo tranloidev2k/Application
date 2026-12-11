@@ -66,7 +66,10 @@
 .kpi-chevron { color: var(--text-subtle); }
 
 /* -- Panels: tasks and schedule -- */
-.dashboard-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 18px; }
+.dashboard-main { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr); align-items: start; gap: 18px; }
+.dashboard-aside { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.dashboard-stats { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.dashboard-stats > .dashboard-section-title { margin-bottom: -6px; }
 .panel-list { margin: 0; padding: 0; list-style: none; }
 .panel-list > li { border-top: 1px solid var(--line); }
 
@@ -175,7 +178,6 @@
 .task-weeks-table tr.current th, .task-weeks-table tr.current td { color: var(--text); font-weight: 600; }
 
 /* -- This week: a ring of done / open / overdue (same colours as the columns), 2px surface gaps between arcs. -- */
-.dashboard-charts { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(0, 2.2fr); align-items: stretch; gap: 18px; }
 .week-donut { padding-bottom: 18px; }
 .week-donut-body { padding: 4px 22px 0; display: grid; justify-items: center; gap: 16px; }
 .week-donut-figure { position: relative; margin: 0; width: 148px; height: 148px; }
@@ -284,8 +286,6 @@ a.pipeline-step-body:hover { background: var(--surface-subtle); }
 .dashboard-skeleton .sk-panel-title { width: 140px; height: 18px; }
 .dashboard-skeleton .sk-rows { padding: 4px 22px 20px; display: grid; gap: 12px; }
 .dashboard-skeleton .sk-row { height: 44px; }
-.dashboard-skeleton .sk-pipeline { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.dashboard-skeleton .sk-step { height: 64px; }
 .dashboard-skeleton .next-card:hover { border-color: var(--line); box-shadow: var(--shadow-sm); }
 
 /* -- Narrower desktop widths -- */
@@ -295,7 +295,7 @@ a.pipeline-step-body:hover { background: var(--surface-subtle); }
 }
 
 @media (max-width: 1000px) {
-  .dashboard-grid, .dashboard-charts { grid-template-columns: 1fr; }
+  .dashboard-main { grid-template-columns: 1fr; }
   .next-strip-cards { grid-template-columns: 1fr; }
 }
 
@@ -313,7 +313,6 @@ a.pipeline-step-body:hover { background: var(--surface-subtle); }
   .pipeline-bar { margin: 0; }
   .setup-steps > li { grid-template-columns: auto minmax(0, 1fr); }
   .setup-steps > li > .primary, .setup-steps > li > .secondary { grid-column: 2; justify-self: start; }
-  .dashboard-skeleton .sk-pipeline { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 580px) {

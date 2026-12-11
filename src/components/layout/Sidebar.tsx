@@ -19,7 +19,7 @@ export function Sidebar({ route, open, close, collapsed, toggleCollapsed }: { ro
   // calendar), then the applications those tasks come from.
   const items = [
     { label: 'Tổng quan', icon: LayoutDashboard, href: '/', active: route.page === 'dashboard' },
-    { label: 'Danh sách công việc', icon: ListTodo, href: '/tasks', active: route.page === 'tasks', badge: overdueBadge },
+    { label: 'Công việc', icon: ListTodo, href: '/tasks', active: route.page === 'tasks', badge: overdueBadge },
     { label: 'Lịch công việc', icon: CalendarDays, href: '/calendar', active: route.page === 'calendar' },
     { label: 'Đơn ứng tuyển', icon: BriefcaseBusiness, href: '/applications', active: ['applications', 'detail', 'edit', 'new'].includes(route.page), badge: activeBadge },
   ]

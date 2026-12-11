@@ -27,23 +27,30 @@ type DashboardProps = {
   onCompleteTask: (item: TaskItem) => void
 }
 
-/** Order: greeting → next strip → KPI tiles → [tasks | schedule] → [this week | tasks per week] → year heatmap → pipeline (only once there is an application). */
+/**
+ * Read top to bottom, from "now" to "over time": greeting → key numbers → setup checklist (while unfinished) → what to do
+ * next → [tasks | upcoming interviews and this week] → the application pipeline (once there is an application) →
+ * statistics (tasks per week, the year of completed work).
+ */
 export function Dashboard({ data, now, nextActions, taskGroups, taskWeeks, completionYear, setupSteps, showSetupCard, onDismissSetup, onCompleteTask }: DashboardProps) {
   const hasApplications = data.apps.length > 0
   return <div className="page dashboard-page">
     <DashboardGreeting now={now} summary={summarySentence(data)} />
-    <NextStrip actions={nextActions} />
     <KpiGrid data={data} now={now} />
     {showSetupCard && <SetupCard steps={setupSteps} onDismiss={onDismissSetup} />}
-    <div className="dashboard-grid">
+    <NextStrip actions={nextActions} />
+    <div className="dashboard-main">
       <TasksPanel groups={taskGroups} undatedCount={data.undatedTaskCount} hasApplications={hasApplications} calendarHref={data.calendarHref} onComplete={onCompleteTask} />
-      <SchedulePanel interviews={data.interviews} now={now} calendarHref={data.calendarHref} />
+      <div className="dashboard-aside">
+        <SchedulePanel interviews={data.interviews} now={now} calendarHref={data.calendarHref} />
+        <WeekDonut week={taskWeeks.find(week => week.current)} />
+      </div>
     </div>
-    <div className="dashboard-charts">
-      <WeekDonut week={taskWeeks.find(week => week.current)} />
-      <TaskWeeksChart weeks={taskWeeks} />
-    </div>
-    <CompletionHeatmap year={completionYear} />
     {hasApplications && <StatusPipeline counts={data.statusCounts} total={data.apps.length} />}
+    <section className="dashboard-stats" aria-labelledby="dashboard-stats-title">
+      <h2 id="dashboard-stats-title" className="dashboard-section-title">Thống kê</h2>
+      <TaskWeeksChart weeks={taskWeeks} />
+      <CompletionHeatmap year={completionYear} />
+    </section>
   </div>
 }
