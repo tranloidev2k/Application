@@ -5,7 +5,7 @@
    ======================================================================== */
 
 body { background: var(--bg); color: var(--text); font-family: var(--font-sans); }
-.num, time, .count-pill, .calendar-day-number, .week-header strong,
+.num, time, .count-pill, .kpi-value, .calendar-day-number, .week-header strong,
 .week-time-axis, .week-event time, .calendar-event time, table, .pipeline { font-variant-numeric: tabular-nums; }
 
 /* -- Frame and sheet -- */
@@ -37,15 +37,15 @@ body { background: var(--bg); color: var(--text); font-family: var(--font-sans);
 /* -- Surfaces: flat panels on a tone step, no shadow at rest -- */
 /* -- Elevation: cards are one tonal step above the sheet and carry a soft shadow; no border under the shadow.
    Clickable cards lift a little on hover. Lines stay only inside a card (rows) and on inputs. -- */
-.panel, .table-panel, .next-card, .board-card, .today-summary, .form-page form, .calendar-shell {
+.panel, .table-panel, .next-card, .kpi-tile, .board-card, .today-summary, .form-page form, .calendar-shell {
   border-color: transparent; background: var(--surface); box-shadow: var(--shadow-sm);
 }
-.next-card, .board-card, .today-summary-next {
+.next-card, .kpi-tile, .board-card, .today-summary-next {
   transition: box-shadow .16s cubic-bezier(.2, .8, .2, 1), transform .16s cubic-bezier(.2, .8, .2, 1), background-color .16s ease, opacity .15s ease;
 }
-.next-card:hover, .board-card:hover { border-color: transparent; background: var(--surface); box-shadow: var(--shadow-md); transform: translateY(-1px); }
+.next-card:hover, .kpi-tile:hover, .board-card:hover { border-color: transparent; background: var(--surface); box-shadow: var(--shadow-md); transform: translateY(-1px); }
 .today-summary-next:hover { box-shadow: var(--shadow-sm); }
-@media (prefers-reduced-motion: reduce) { .next-card:hover, .board-card:hover { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .next-card:hover, .kpi-tile:hover, .board-card:hover { transform: none; } }
 .calendar-shell { border-color: var(--line); }
 
 /* -- Text the inspector found too faint or too small -- */
@@ -73,15 +73,16 @@ body { background: var(--bg); color: var(--text); font-family: var(--font-sans);
 .form-actions { box-shadow: none; }
 
 /* -- Round 3 (look step): icons plain, figures at regular weight, no eyebrows, one frame -- */
-.next-card-icon, .next-step-icon, .timeline-icon,
+.next-card-icon, .kpi-icon, .next-step-icon, .timeline-icon,
 .next-step-icon.interview, .next-step-icon.deadline, .timeline-icon.status, .timeline-icon.note,
 .timeline-icon.interview, .timeline-icon.task {
   width: auto; height: auto; background: transparent; border-radius: 0;
 }
-.next-card-icon, .next-step-icon { color: var(--text-muted); }
+.next-card-icon, .kpi-icon, .next-step-icon { color: var(--text-muted); }
 .next-card-icon { color: var(--tone-fg, var(--text-muted)); }
 .next-step-item.overdue .next-step-icon { background: transparent; color: var(--danger); }
 .timeline-icon { width: 31px; background: var(--surface); }
+.kpi-tile strong, .kpi-value { font-size: 32px; font-weight: 400; letter-spacing: -.5px; }
 .eyebrow, .detail-hero .eyebrow { color: var(--text-muted); font-size: var(--fs-base); font-weight: 500; letter-spacing: 0; text-transform: none; }
 .task-group-title { text-transform: none; letter-spacing: 0; font-size: var(--fs-sm); }
 /* The calendar is the sheet's content, not a card on a grey band */

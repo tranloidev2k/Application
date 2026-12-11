@@ -4,7 +4,9 @@ import type { CompletionYear, DashboardData, NextAction, TaskGroup, TaskItem, Ta
 import { summarySentence } from './dashboardData'
 import type { SetupStep } from './onboardingSteps'
 import { DashboardGreeting } from './DashboardGreeting'
+import { KpiGrid } from './KpiGrid'
 import { NextStrip } from './NextStrip'
+import { SchedulePanel } from './SchedulePanel'
 import { SetupCard } from './SetupCard'
 import { StatusPipeline } from './StatusPipeline'
 import { TasksPanel } from './TasksPanel'
@@ -26,19 +28,26 @@ type DashboardProps = {
 }
 
 /**
- * Read top to bottom, from "now" to "over time": greeting → setup checklist (while unfinished) → what to do next →
- * [tasks | this week] → the application pipeline (once there is an application) →
- * statistics (tasks per week, the year of completed work).
+ * Read top to bottom, from "now" to "over time": greeting → key numbers → setup checklist (while unfinished) → what to
+ * do next → [tasks | upcoming interviews and this week] → the application pipeline → statistics (tasks per week, the
+ * year of completed work). The key numbers, upcoming interviews and pipeline only show once there is an application.
  */
 export function Dashboard({ data, now, nextActions, taskGroups, taskWeeks, completionYear, setupSteps, showSetupCard, onDismissSetup, onCompleteTask }: DashboardProps) {
   const hasApplications = data.apps.length > 0
+  const weekDonut = <WeekDonut week={taskWeeks.find(week => week.current)} />
   return <div className="page dashboard-page">
     <DashboardGreeting now={now} summary={summarySentence(data)} />
+    {hasApplications && <KpiGrid data={data} now={now} />}
     {showSetupCard && <SetupCard steps={setupSteps} onDismiss={onDismissSetup} />}
     <NextStrip actions={nextActions} />
     <div className="dashboard-main">
       <TasksPanel groups={taskGroups} undatedCount={data.undatedTaskCount} hasApplications={hasApplications} calendarHref={data.calendarHref} onComplete={onCompleteTask} />
-      <WeekDonut week={taskWeeks.find(week => week.current)} />
+      {hasApplications
+        ? <div className="dashboard-aside">
+          <SchedulePanel interviews={data.interviews} now={now} calendarHref={data.calendarHref} />
+          {weekDonut}
+        </div>
+        : weekDonut}
     </div>
     {hasApplications && <StatusPipeline counts={data.statusCounts} total={data.apps.length} />}
     <section className="dashboard-stats" aria-labelledby="dashboard-stats-title">
