@@ -245,13 +245,8 @@ a.pipeline-step-body:hover { background: var(--surface-subtle); }
 .pipeline-closed { margin: 14px 22px 0; padding-top: 12px; border-top: 1px solid var(--line); color: var(--text-subtle); font-size: var(--fs-sm); }
 .pipeline-closed a { color: var(--text-muted); font-weight: 500; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
 .pipeline-closed a:hover { color: var(--text); text-decoration-color: currentColor; }
-.pipeline.ghost { opacity: .4; box-shadow: none; pointer-events: none; user-select: none; }
 
-/* -- First run and setup checklist -- */
-.getting-started { padding: 28px; display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; gap: 32px; }
-.getting-started-icon { width: 44px; height: 44px; margin-bottom: 14px; display: grid; place-items: center; border-radius: var(--r-md); background: var(--accent-soft); color: var(--accent); }
-.getting-started h2 { margin: 0 0 8px; font-size: var(--fs-xl); letter-spacing: -.3px; }
-.getting-started-intro p { margin: 0; color: var(--text-muted); font-size: 15px; line-height: 1.55; }
+/* -- Setup checklist -- */
 .setup-steps { margin: 0; padding: 0; display: grid; gap: 10px; list-style: none; }
 .setup-steps > li {
   min-width: 0; min-height: 64px; padding: 12px 14px;
@@ -302,7 +297,6 @@ a.pipeline-step-body:hover { background: var(--surface-subtle); }
 @media (max-width: 1000px) {
   .dashboard-grid, .dashboard-charts { grid-template-columns: 1fr; }
   .next-strip-cards { grid-template-columns: 1fr; }
-  .getting-started { grid-template-columns: 1fr; }
 }
 
 /* -- Small screens: the pipeline becomes a vertical list of rows -- */
@@ -317,8 +311,6 @@ a.pipeline-step-body:hover { background: var(--surface-subtle); }
   .pipeline-arrow { display: none; }
   .pipeline-step-body { grid-template-columns: 36px minmax(0, 1fr) 72px; align-items: center; gap: 12px; padding: 10px 6px; }
   .pipeline-bar { margin: 0; }
-  .pipeline.ghost .pipeline-step-body { grid-template-columns: minmax(0, 1fr) 72px; }
-  .getting-started { padding: 20px; }
   .setup-steps > li { grid-template-columns: auto minmax(0, 1fr); }
   .setup-steps > li > .primary, .setup-steps > li > .secondary { grid-column: 2; justify-self: start; }
   .dashboard-skeleton .sk-pipeline { grid-template-columns: 1fr; }

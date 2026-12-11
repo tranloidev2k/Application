@@ -14,7 +14,7 @@ import { buildDashboardData, buildCompletionYear, buildNextActions, buildTaskWee
 import { DashboardSkeleton } from './DashboardSkeleton'
 import { buildSetupSteps } from './onboardingSteps'
 
-/** Longest the skeleton waits for the first sync before showing the normal or first-run view. */
+/** Longest the skeleton waits for the first sync before showing the dashboard. */
 const SKELETON_CAP_MS = 5000
 
 export function DashboardRoute() {

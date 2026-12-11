@@ -61,7 +61,7 @@ body { background: var(--bg); color: var(--text); font-family: var(--font-sans);
 
 /* -- No icons in tinted squares: an icon, where it helps, is plain and in the text colour -- */
 .empty-state > span, .empty-state.onboarding > span, .empty-tab > span, .empty-mini > span,
-.onboarding-step-icon, .getting-started-icon, .getting-started > span, .getting-started-mark {
+.onboarding-step-icon {
   background: transparent; color: var(--text-muted);
 }
 .empty-state.onboarding > span { color: var(--accent); }
