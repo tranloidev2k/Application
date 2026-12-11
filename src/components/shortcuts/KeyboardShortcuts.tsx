@@ -5,7 +5,7 @@ import { useNavigate } from '../../hooks/useNavigate'
 import { Button } from '../ui/Button'
 import { Kbd } from '../ui/Kbd'
 import { Modal } from '../ui/Modal'
-import { DIALOG_LAYER } from '../ui/useDialogFocus'
+import { dialogOpen, isTyping } from '../../utils/keyboard'
 import { activeNavItem, moveNavFocus, NAV_KEY } from './navigation'
 import { runShortcut } from './shortcutRegistry'
 import { GO_TO, SHORTCUT_GROUPS } from './shortcutList'
@@ -17,12 +17,14 @@ export const openShortcutsSheet = () => window.dispatchEvent(new Event(OPEN_SHOR
 /** How long 'G' waits for its second key. */
 const SEQUENCE_MS = 1500
 
+/** Inputs that take no text: J/K and X still work while one of them has focus. */
+const NON_TEXT_INPUTS = ['checkbox', 'radio', 'button', 'submit', 'reset']
+
 /** Typing in a field, or working inside an open menu: single-letter keys belong to that control. */
 function keyBelongsToControl(target: EventTarget | null) {
   if (!(target instanceof HTMLElement)) return false
-  if (target.isContentEditable || target.closest('[role="menu"], [role="listbox"], [role="dialog"]')) return true
-  if (target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement) return true
-  return target instanceof HTMLInputElement && !['checkbox', 'radio', 'button', 'submit', 'reset'].includes(target.type)
+  if (target.closest('[role="menu"], [role="listbox"], [role="dialog"]')) return true
+  return isTyping(target) && !(target instanceof HTMLInputElement && NON_TEXT_INPUTS.includes(target.type))
 }
 
 /**
@@ -53,7 +55,7 @@ export function KeyboardShortcuts() {
     }
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return
-      if (document.querySelector(`[${DIALOG_LAYER}]`) || keyBelongsToControl(event.target)) return
+      if (dialogOpen() || keyBelongsToControl(event.target)) return
       // Shift only counts for '?' (Shift+/ on most layouts); Shift+letter is left to the browser.
       if (event.shiftKey && event.key !== '?') return
       const key = event.key.length === 1 ? event.key.toLowerCase() : event.key

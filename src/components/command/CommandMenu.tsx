@@ -2,7 +2,7 @@
 
 import { createContext, KeyboardEvent, ReactNode, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { BriefcaseBusiness, CalendarDays, CalendarPlus, House, ListPlus, ListTodo, Moon, Plus, Search, Settings, Sun } from 'lucide-react'
+import { Bookmark, BriefcaseBusiness, CalendarDays, CalendarPlus, House, Keyboard, ListPlus, ListTodo, Moon, Plus, Search, Settings, Sun } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useAppData } from '../../context/AppDataContext'
 import { STATUS_META } from '../../types'
@@ -10,6 +10,8 @@ import type { Application } from '../../types'
 import { isActiveApplication } from '../../utils/status'
 import { interviewHref, requestCreate } from '../create/createRequest'
 import { useThemeChoice } from '../theme/useThemeChoice'
+import { openShortcutsSheet } from '../shortcuts/KeyboardShortcuts'
+import { openSavedView, useSavedViews } from '../../features/applications/list/savedViews'
 import { DIALOG_LAYER, useDialogFocus } from '../ui/useDialogFocus'
 
 /** `pick-interview`: choose the application a new interview belongs to. */
@@ -66,6 +68,7 @@ function CommandDialog({ mode, onClose, onMode }: { mode: CommandMode; onClose: 
   const router = useRouter()
   const { applications } = useAppData()
   const { resolved, setChoice } = useThemeChoice()
+  const savedViews = useSavedViews()
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
   const dialogRef = useRef<HTMLDivElement>(null)
@@ -95,23 +98,30 @@ function CommandDialog({ mode, onClose, onMode }: { mode: CommandMode; onClose: 
       },
     ]
     const pages: Command[] = PAGES.map(page => ({ id: `page-${page.href}`, group: 'Chuyển trang', label: page.label, icon: page.icon, keywords: page.keywords, run: () => go(page.href) }))
+    const views: Command[] = savedViews.map(view => ({
+      id: `view-${view.id}`, group: 'View đã lưu', label: view.name, hint: view.pinned ? 'Đã ghim' : undefined, icon: Bookmark, keywords: 'view bo loc da luu',
+      run: () => { onClose(); openSavedView(view.params, href => router.push(href)) },
+    }))
     const theme: Command[] = [{
       id: 'theme', group: 'Giao diện', label: resolved === 'dark' ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối',
       icon: resolved === 'dark' ? Sun : Moon, keywords: 'giao dien theme sang toi dark light',
       run: () => { onClose(); setChoice(resolved === 'dark' ? 'light' : 'dark') },
+    }, {
+      id: 'shortcuts', group: 'Giao diện', label: 'Xem phím tắt', hint: '?', icon: Keyboard, keywords: 'phim tat keyboard shortcuts',
+      run: () => { onClose(); openShortcutsSheet() },
     }]
     if (!query.trim()) {
       const recent = [...live].sort(byRecent).slice(0, 5).map(app => appCommand(app, 'Đơn gần đây', `/applications/${app.id}`))
-      return [...create, ...pages, ...recent, ...theme]
+      return [...create, ...pages, ...views, ...recent, ...theme]
     }
     const found = live.filter(app => matches(query, app.jobTitle, app.companyName, app.source))
       .sort(byRecent).slice(0, 8).map(app => appCommand(app, 'Đơn ứng tuyển', `/applications/${app.id}`))
     // A group with a command whose name starts with the query comes first: 'lịch' is the Lịch page before 'Thêm lịch…'.
     const prefix = fold(query.trim())
-    const groups = [create, pages, theme].map(group => group.filter(command => matches(query, command.label, command.keywords)))
+    const groups = [create, pages, views, theme].map(group => group.filter(command => matches(query, command.label, command.keywords)))
     const rank = (group: Command[]) => group.some(command => fold(command.label).startsWith(prefix)) ? 0 : 1
     return [...found, ...groups.map((group, index) => ({ group, index })).sort((a, b) => rank(a.group) - rank(b.group) || a.index - b.index).flatMap(({ group }) => group)]
-  }, [applications, go, mode, onClose, onMode, query, resolved, router, setChoice])
+  }, [applications, go, mode, onClose, onMode, query, resolved, router, savedViews, setChoice])
 
   const current = Math.min(active, Math.max(commands.length - 1, 0))
   useEffect(() => {

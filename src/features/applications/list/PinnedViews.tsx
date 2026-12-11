@@ -2,14 +2,7 @@
 
 import Link from 'next/link'
 import { MouseEvent } from 'react'
-import { APPLY_VIEW_EVENT, sameParams, useApplicationsParams, useSavedViews } from './savedViews'
-
-/** The link of a saved view; it always names its layout, so it opens the same way whatever was last used. */
-const viewHref = (params: string) => {
-  const next = new URLSearchParams(params)
-  if (!next.has('view')) next.set('view', 'list')
-  return `/applications?${next}`
-}
+import { openSavedView, sameParams, useApplicationsParams, useSavedViews, viewHref } from './savedViews'
 
 /**
  * Pinned saved views, under 'Đơn ứng tuyển' in the sidebar (hidden while it is collapsed). From another page a view
@@ -24,7 +17,7 @@ export function PinnedViews({ onNavigate, collapsed }: { onNavigate?: () => void
     onNavigate?.()
     if (current === null || event.metaKey || event.ctrlKey || event.shiftKey) return
     event.preventDefault()
-    window.dispatchEvent(new CustomEvent(APPLY_VIEW_EVENT, { detail: params }))
+    openSavedView(params, () => {})
   }
 
   return <ul className="pinned-views" aria-label="View đã ghim">

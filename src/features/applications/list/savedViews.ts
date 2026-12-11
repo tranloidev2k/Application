@@ -95,3 +95,16 @@ function subscribeParams(listener: () => void) {
   return () => window.removeEventListener(PARAMS_EVENT, listener)
 }
 export const useApplicationsParams = () => useSyncExternalStore(subscribeParams, () => currentParams, () => null)
+
+/** The link of a saved view; it always names its layout, so it opens the same way whatever was last used. */
+export const viewHref = (params: string) => {
+  const next = new URLSearchParams(params)
+  if (!next.has('view')) next.set('view', 'list')
+  return `/applications?${next}`
+}
+
+/** Opens a saved view: applied in place when /applications is open (no reload, scroll kept), else by navigating. */
+export function openSavedView(params: string, navigate: (href: string) => void) {
+  if (currentParams !== null) window.dispatchEvent(new CustomEvent(APPLY_VIEW_EVENT, { detail: params }))
+  else navigate(viewHref(params))
+}
