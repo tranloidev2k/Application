@@ -35,8 +35,10 @@
 .task-list-row { position: relative; min-height: 60px; display: flex; align-items: center; border-bottom: 1px solid var(--line); transition: opacity .3s ease; }
 .task-list-row:last-child { border-bottom: 0; }
 .task-list-row.leaving { opacity: .55; }
-.task-list-lead { width: 48px; height: 60px; flex: none; display: grid; place-items: center; color: var(--kind-line); }
-.task-list-row .calendar-check { border-radius: 0; color: var(--kind-line); }
+/* The list stays neutral: kind shows through the icon shape, not a colour per row. Only "Trễ …" keeps red. */
+.task-list-lead { width: 48px; height: 60px; flex: none; display: grid; place-items: center; color: var(--text-subtle); }
+.task-list-row .calendar-check { border-radius: 0; color: var(--text-subtle); }
+.task-list-row .calendar-check:hover { color: var(--accent); }
 /* A bigger tick than the calendar chips': this is where work gets ticked off. */
 .task-list-row .calendar-check-box { width: 18px; height: 18px; border-width: 2px; }
 .task-list-face {
@@ -55,7 +57,6 @@
 .task-list-copy strong { font-size: var(--fs-base); font-weight: 500; }
 .task-list-copy small { color: var(--text-subtle); font-size: var(--fs-xs); }
 .task-list-meta { display: none; }
-.task-list-row.deadline .task-list-copy strong { color: var(--kind-fg); font-weight: 600; }
 .task-list-row.completed .task-list-copy strong { color: var(--text-subtle); text-decoration: line-through; }
 .task-list-open-hint { flex: none; display: inline-flex; align-items: center; gap: 4px; color: var(--text-subtle); font-size: var(--fs-xs); font-weight: 500; }
 
