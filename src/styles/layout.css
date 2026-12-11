@@ -36,7 +36,7 @@
 .nav-item.active svg { color: var(--accent); }
 .nav-item .count-pill { margin-left: auto; background: var(--bg); }
 .nav-item:hover .count-pill, .nav-item.active .count-pill { background: var(--surface); }
-.nav-item .count-pill.danger { background: var(--danger); color: var(--on-ink); }
+.nav-item .count-pill.danger { background: var(--surface-subtle); color: var(--danger); }
 
 .sidebar.collapsed { width: 78px; padding-inline: 12px; }
 .sidebar.collapsed .sidebar-head { justify-content: center; padding-inline: 0; }

@@ -13,14 +13,14 @@ body { background: var(--bg); color: var(--text); font-family: var(--font-sans);
 .topbar { background: var(--bg); border-bottom: 0; backdrop-filter: none; }
 @media (min-width: 851px) {
   .app-main { padding-right: 8px; padding-bottom: 8px; }
-  .app-main > main { min-height: calc(100vh - 80px); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-xl); }
+  .app-main > main { min-height: calc(100vh - 80px); background: var(--canvas); border: 1px solid var(--line); border-radius: var(--r-xl); }
 }
 .logo-mark { box-shadow: none; background: var(--accent); border-radius: var(--r-md); }
 .nav-item { color: var(--text-muted); }
 .nav-item:hover { background: var(--line); }
 .nav-item.active { background: var(--nav-active); }
 .nav-item.active::before { display: none; }
-.nav-item .count-pill { background: var(--surface); }
+.nav-item .count-pill { background: var(--surface-subtle); }
 
 /* -- Titles: app titles are 24px; the greeting is the one serif moment -- */
 .page-header h1 { font-size: 24px; font-weight: 500; letter-spacing: -.3px; line-height: 1.25; }
@@ -35,9 +35,17 @@ body { background: var(--bg); color: var(--text); font-family: var(--font-sans);
 .field input, .field select, .field textarea, .search-box, .select-control { border-radius: var(--r-md); }
 
 /* -- Surfaces: flat panels on a tone step, no shadow at rest -- */
-.panel, .table-panel, .next-card, .board-card, .calendar-shell { box-shadow: none; }
-.panel, .table-panel { border-color: var(--line); }
-.next-card:hover, .board-card:hover { box-shadow: none; border-color: var(--line-strong); }
+/* -- Elevation: cards are one tonal step above the sheet and carry a soft shadow; no border under the shadow.
+   Clickable cards lift a little on hover. Lines stay only inside a card (rows) and on inputs. -- */
+.panel, .table-panel, .next-card, .kpi-tile, .board-card, .today-summary, .form-page form, .calendar-shell {
+  border-color: transparent; background: var(--surface); box-shadow: var(--shadow-sm);
+}
+.next-card, .kpi-tile, .board-card, .today-summary-next {
+  transition: box-shadow .16s cubic-bezier(.2, .8, .2, 1), transform .16s cubic-bezier(.2, .8, .2, 1), background-color .16s ease, opacity .15s ease;
+}
+.next-card:hover, .kpi-tile:hover, .board-card:hover { border-color: transparent; background: var(--surface); box-shadow: var(--shadow-md); transform: translateY(-1px); }
+.today-summary-next:hover { box-shadow: var(--shadow-sm); }
+@media (prefers-reduced-motion: reduce) { .next-card:hover, .kpi-tile:hover, .board-card:hover { transform: none; } }
 .calendar-shell { border-color: var(--line); }
 
 /* -- Text the inspector found too faint or too small -- */
@@ -89,20 +97,22 @@ body { background: var(--bg); color: var(--text); font-family: var(--font-sans);
 /* ==== Dark theme ======================================================== */
 :root {
   color-scheme: dark;
-  /* Cool neutral greys, no warm cast; colour is kept for meaning (accent, late, status dots). */
-  --bg: #0a0a0b;            /* the frame */
-  --surface: #111113;       /* the sheet and panels */
-  --surface-subtle: #18181b;
-  --line: #232326;
-  --line-strong: #2e2e33;
-  --border-input: #3f3f46;
-  --text: #ededef;
-  --text-muted: #a1a1aa;
-  --text-subtle: #86868f;   /* 4.9:1 on --surface-subtle */
+  /* Neutrals carry a trace of the brand teal (OKLCH hue 200, chroma ≤ .012) so greys and accent read as one family.
+     Elevation is tonal: frame < canvas (the sheet) < surface (cards, which also take --shadow-sm) < surface-subtle. */
+  --bg: #080c0c;            /* the frame, L .15 */
+  --canvas: #0c1011;        /* the sheet under the cards, L .17 */
+  --surface: #151b1b;       /* cards, panels, dialogs, L .215 */
+  --surface-subtle: #1c2222;
+  --line: #262d2d;
+  --line-strong: #323a3a;
+  --border-input: #485252;
+  --text: #e8ecec;
+  --text-muted: #afb6b6;
+  --text-subtle: #929a9b;   /* 5.6:1 on --surface-subtle */
   --ink: #ececee;           /* primary buttons: light fill, dark text */
   --ink-hover: #ffffff;
-  --on-ink: #0a0a0b;
-  --nav-active: #1c1c1f;
+  --on-ink: #080c0c;
+  --nav-active: #1f2526;
   --accent: #4fb8ab;
   --focus: #4fb8ab;
   --focus-ring: 0 0 0 2px rgba(79, 184, 171, .45);
@@ -110,45 +120,52 @@ body { background: var(--bg); color: var(--text); font-family: var(--font-sans);
      fill L .28 C .045, border L .38 C .07, mark/icon L .72 C .13 (amber .77 so it reads as amber, not brown).
      Same lightness and chroma, only hue changes: that is what keeps the kinds and statuses in one key. */
   /* The -soft fills are neutral: the hue lives in the icon or text on top, not in a tinted block. */
-  --danger: #eb827b;   --danger-soft: #1c1c1f;
-  --warning: #e4a74a;  --warning-soft: #1c1c1f;
-  --success: #62bb78;  --success-soft: #1c1c1f;
-  --accent-soft: #1c1c1f;
+  /* One family: teal is the brand, action and 'done'; red only means late or destructive; amber only means a deadline. */
+  --danger: #eb827b;   --danger-soft: #1c2222;
+  --warning: #e4a74a;  --warning-soft: #1c2222;
+  --success: #4fb8ab;  --success-soft: #1c2222;
+  --accent-soft: #1c2222;
   --accent-on-ink: #1b6e66;
   --success-on-ink: #166534;
-  --shadow-lg: 0 18px 48px rgba(0, 0, 0, .55);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / .35), 0 2px 8px rgb(0 0 0 / .22);
+  --shadow-md: 0 2px 4px rgb(0 0 0 / .35), 0 8px 24px rgb(0 0 0 / .32);
+  --shadow-lg: 0 12px 40px rgb(0 0 0 / .55);
 
-  --status-saved-fg: #cfd1d5;  --status-saved-bg: #252629;  --status-saved-border: #414247;
-  --status-applied-fg: #afd5fe;  --status-applied-bg: #172a3e;  --status-applied-border: #234566;
-  --status-screening-fg: #f0ca96;  --status-screening-bg: #36250d;  --status-screening-border: #583c10;
-  --status-interview-fg: #d4c8fe;  --status-interview-bg: #2a243d;  --status-interview-border: #453a64;
-  --status-offer-fg: #ace0b6;  --status-offer-bg: #172f1d;  --status-offer-border: #244d2e;
-  --status-rejected-fg: #fabcd8;  --status-rejected-bg: #391f2c;  --status-rejected-border: #5e3248;
-  --status-withdrawn-fg: #9a9ba2;  --status-withdrawn-bg: #212226;  --status-withdrawn-border: #3a3b41;
+  /* Pipeline statuses: one teal ramp that brightens as the application advances; rejected is the muted red, the
+     two inactive ones are grey. The label always travels with the dot. */
+  --status-saved-fg: #868c8c;  --status-saved-bg: #1c2222;  --status-saved-border: #323a3a;
+  --status-applied-fg: #2f8177;  --status-applied-bg: #1c2222;  --status-applied-border: #323a3a;
+  --status-screening-fg: #44a195;  --status-screening-bg: #1c2222;  --status-screening-border: #323a3a;
+  --status-interview-fg: #59c3b5;  --status-interview-bg: #1c2222;  --status-interview-border: #323a3a;
+  --status-offer-fg: #89e5d7;  --status-offer-bg: #1c2222;  --status-offer-border: #323a3a;
+  --status-rejected-fg: #cb6d67;  --status-rejected-bg: #1c2222;  --status-rejected-border: #323a3a;
+  --status-withdrawn-fg: #727878;  --status-withdrawn-bg: #1c2222;  --status-withdrawn-border: #323a3a;
 
-  --event-task-fg: #ace0b6;  --event-task-bg: #17261a;  --event-task-line: #62bb78;
-  --event-interview-fg: #d4c8fe;  --event-interview-bg: #231f2f;  --event-interview-line: #ab93ed;
-  --event-personal-fg: #afd5fe;  --event-personal-bg: #162330;  --event-personal-line: #60aaf3;
-  --event-deadline-fg: #f0ca96;  --event-deadline-bg: #2a2011;  --event-deadline-line: #e4a74a;
-  --event-overdue-fg: #febfb9;  --event-overdue-bg: #2f1c1a;  --event-overdue-line: #eb827b;
-  --event-color-blue-fg: #afd5fe;  --event-color-blue-bg: #162330;  --event-color-blue-border: #60aaf3;
-  --event-color-green-fg: #ace0b6;  --event-color-green-bg: #17261a;  --event-color-green-border: #62bb78;
-  --event-color-amber-fg: #f0ca96;  --event-color-amber-bg: #2a2011;  --event-color-amber-border: #e4a74a;
-  --event-color-red-fg: #febfb9;  --event-color-red-bg: #2f1c1a;  --event-color-red-border: #eb827b;
-  --event-color-violet-fg: #d4c8fe;  --event-color-violet-bg: #231f2f;  --event-color-violet-border: #ab93ed;
-  --event-color-pink-fg: #fabcd8;  --event-color-pink-bg: #2d1c24;  --event-color-pink-border: #e181b0;
-  --event-color-teal-fg: #93e3d7;  --event-color-teal-bg: #0f2623;  --event-color-teal-border: #4fb8ab;
-  --event-color-gray-fg: #cfd1d5;  --event-color-gray-bg: #1f1f22;  --event-color-gray-border: #8d8f94;
+  /* Calendar kinds: the interview is the teal one; application tasks slate, personal ones neutral; amber and red
+     keep their meaning (deadline, late). */
+  --event-interview-fg: #abe5dc;  --event-interview-bg: #102c28;  --event-interview-line: #4eb9ac;
+  --event-task-fg: #c5dce4;  --event-task-bg: #1e282c;  --event-task-line: #86acb8;
+  --event-personal-fg: #d2d9d9;  --event-personal-bg: #242727;  --event-personal-line: #9ca7a7;
+  --event-deadline-fg: #f2d2a7;  --event-deadline-bg: #312410;  --event-deadline-line: #cd9a50;
+  --event-overdue-fg: #fec8c3;  --event-overdue-bg: #371f1d;  --event-overdue-line: #e18881;
+  /* Picked colours: same lightness, lower chroma, so a picked colour never out-shouts the brand. */
+  --event-color-blue-fg: #b4d5f8;  --event-color-blue-bg: #1c2834;  --event-color-blue-border: #73a3d5;
+  --event-color-green-fg: #b6ddbd;  --event-color-green-bg: #1d2a1f;  --event-color-green-border: #75ae81;
+  --event-color-amber-fg: #e9cca6;  --event-color-amber-bg: #2f2517;  --event-color-amber-border: #bf965d;
+  --event-color-red-fg: #f6c2bd;  --event-color-red-bg: #33211f;  --event-color-red-border: #d18882;
+  --event-color-violet-fg: #d3caf5;  --event-color-violet-bg: #272433;  --event-color-violet-border: #a293d1;
+  --event-color-pink-fg: #f1c2d6;  --event-color-pink-bg: #312128;  --event-color-pink-border: #c987a6;
+  --event-color-teal-fg: #a5ded5;  --event-color-teal-bg: #162b28;  --event-color-teal-border: #55b1a5;
+  --event-color-gray-fg: #d1d6d6;  --event-color-gray-bg: #242828;  --event-color-gray-border: #9ea4a4;
 }
 /* Light-only literals elsewhere */
 .topbar { background: var(--bg); }
 .week-column.drop-target { background: rgba(255, 255, 255, .04); box-shadow: inset 0 0 0 2px var(--line-strong); }
 .week-event.create-preview { background: var(--accent-soft); }
 .modal-backdrop, .nav-scrim { background: rgba(0, 0, 0, .6); }
-.toast { background: #ededef; color: #0a0a0b; }
+.toast { background: #e8ecec; color: #080c0c; }
 .toast-close { color: rgba(17, 18, 20, .6); }
 .toast-action:hover, .toast-close:hover { background: rgba(17, 18, 20, .08); color: #111214; }
-.board-card:hover { box-shadow: none; }
 .week-column.today, .calendar-day.today { background: rgba(255, 255, 255, .025); }
 .skeleton { background-color: var(--line); }
 .monogram { background: var(--surface-subtle); color: var(--text-muted); box-shadow: inset 0 0 0 1px var(--line); }

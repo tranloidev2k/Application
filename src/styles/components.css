@@ -269,11 +269,14 @@ button.chip:hover { border-color: var(--border-input); color: var(--text); }
 .count-pill.danger { background: var(--danger); color: var(--on-ink); }
 
 /* -- Sync / demo chip -- */
-.demo-chip { padding: 7px 10px; display: inline-flex; align-items: center; gap: 6px; border-radius: var(--r-md); background: var(--warning-soft); color: var(--warning); font-size: var(--fs-xs); font-weight: 500; white-space: nowrap; }
-.demo-chip.connected { background: var(--success-soft); color: var(--success); }
+.demo-chip { padding: 7px 10px; display: inline-flex; align-items: center; gap: 6px; border-radius: var(--r-md); background: var(--surface-subtle); color: var(--text-muted); font-size: var(--fs-xs); font-weight: 500; white-space: nowrap; }
+.demo-chip.connected { background: var(--surface-subtle); color: var(--text-muted); }
+/* The state lives in the dot: amber while only on this device, teal once synced. */
+.demo-chip .sync-dot { background: var(--warning); }
+.demo-chip.connected .sync-dot { background: var(--accent); }
 /* Topbar sync status: a link to the account page. States: .connecting (neutral), .connected (green), .offline (amber). */
 .sync-chip { min-height: 32px; border: 1px solid transparent; text-decoration: none; transition: border-color .15s ease; }
-.sync-chip:hover { border-color: color-mix(in srgb, currentColor 40%, transparent); }
+.sync-chip:hover { border-color: var(--line-strong); color: var(--text); }
 .sync-chip.connecting { background: var(--bg); color: var(--text-muted); }
 .sync-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: currentColor; }
 .spin { animation: spin 1s linear infinite; }
