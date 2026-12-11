@@ -17,6 +17,7 @@ import '../src/styles/tasks.css'
 import '../src/styles/event-colors.css'
 import '../src/styles/duplicate-event.css'
 import '../src/styles/account.css'
+import '../src/styles/workflow.css'
 import '../src/styles/taste.css'
 import '../src/styles/motion.css'
 

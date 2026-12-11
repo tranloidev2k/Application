@@ -6,6 +6,7 @@ import type { Route } from '../../utils/routes'
 import { isActiveApplication } from '../../utils/status'
 import { countOverdueTasks } from '../../utils/tasks'
 import { ThemeToggle } from '../theme/ThemeToggle'
+import { ShortcutsButton } from '../shortcuts/ShortcutsButton'
 import { Logo } from './Logo'
 import { NavBadge, NavItem } from './NavItem'
 
@@ -45,6 +46,7 @@ export function Sidebar({ route, open, close, collapsed, toggleCollapsed }: { ro
         {items.map(item => <NavItem key={item.href} {...item} collapsed={collapsed} onNavigate={close} />)}
       </nav>
       <div className="sidebar-grow" />
+      <ShortcutsButton collapsed={collapsed} />
       <ThemeToggle collapsed={collapsed} />
       <NavItem href="/account" label="Tài khoản" icon={Settings} active={route.page === 'account'} collapsed={collapsed} onNavigate={close} />
     </aside>

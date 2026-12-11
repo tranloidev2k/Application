@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes } from 'react'
+import type { ComponentPropsWithRef } from 'react'
 
 export type ButtonVariant = 'primary' | 'secondary' | 'subtle' | 'danger'
 export type ButtonSize = 'sm' | 'md'
@@ -13,7 +13,7 @@ export function buttonClass(variant: ButtonVariant = 'secondary', size: ButtonSi
 }
 
 /** A plain `type="button"` unless told otherwise, so a button inside a form never submits it by accident. */
-export function Button({ variant = 'secondary', size = 'md', className, type = 'button', ...props }: ButtonHTMLAttributes<HTMLButtonElement> & {
+export function Button({ variant = 'secondary', size = 'md', className, type = 'button', ...props }: ComponentPropsWithRef<'button'> & {
   variant?: ButtonVariant
   size?: ButtonSize
 }) {

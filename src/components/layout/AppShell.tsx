@@ -3,6 +3,7 @@
 import { ReactNode, useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { routeFromPathname } from '../../utils/routes'
+import { KeyboardShortcuts } from '../shortcuts/KeyboardShortcuts'
 import { Sidebar } from './Sidebar'
 import { Topbar } from './Topbar'
 
@@ -26,6 +27,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Topbar route={route} onMenu={() => setMobileNav(true)} />
         <main>{children}</main>
       </div>
+      <KeyboardShortcuts />
     </div>
   )
 }

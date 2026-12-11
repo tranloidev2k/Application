@@ -1,0 +1,86 @@
+@layer pages {
+/* ==== Đợt 3: ways to work faster ==========================================
+   Keyboard shortcuts and the '?' sheet, row selection with its bulk bar (/tasks), the 'Hiển thị' menu and saved
+   views (/applications), editing facts in place (application detail) and the calendar's agenda view. Built from the
+   role tokens only, so both themes follow. */
+
+/* -- Key caps -- */
+.kbd-group { display: inline-flex; align-items: center; gap: var(--space-050); }
+.kbd {
+  min-width: 20px; height: 20px; padding: 0 var(--space-050);
+  display: inline-grid; place-items: center;
+  border: 1px solid var(--color-border-strong); border-bottom-width: 2px; border-radius: var(--r-sm);
+  background: var(--color-surface); color: var(--color-text-muted);
+  font: 500 var(--font-size-100)/1 var(--font-sans); font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+
+/* -- The '?' sheet -- */
+.shortcut-sheet { display: grid; gap: var(--space-300); }
+.shortcut-group h3 { margin: 0 0 var(--space-100); color: var(--color-text-subtle); font-size: var(--font-size-100); font-weight: 600; letter-spacing: .02em; text-transform: uppercase; }
+.shortcut-group dl { margin: 0; display: grid; }
+.shortcut-row { min-height: 36px; padding: var(--space-050) 0; display: grid; grid-template-columns: 136px minmax(0, 1fr); align-items: center; gap: var(--space-200); border-top: 1px solid var(--color-border); }
+.shortcut-row:first-child { border-top: 0; }
+.shortcut-row dt { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-050); }
+.shortcut-row dd { margin: 0; color: var(--color-text); font-size: var(--font-size-200); }
+.shortcut-or { color: var(--color-text-subtle); font-size: var(--font-size-100); }
+
+/* 'G' was pressed: a small hint while the second key is awaited. */
+.shortcut-pending {
+  position: fixed; left: 50%; bottom: calc(var(--space-300) + env(safe-area-inset-bottom)); z-index: var(--z-toast);
+  padding: var(--space-100) var(--space-150); display: flex; align-items: center; gap: var(--space-100);
+  border-radius: var(--r-md); background: var(--color-toast-bg); color: var(--color-toast-fg); box-shadow: var(--shadow-lg);
+  font-size: var(--font-size-100); transform: translateX(-50%); animation: fade .12s ease;
+}
+.shortcut-pending .kbd { border-color: var(--color-toast-muted); background: transparent; color: var(--color-toast-fg); }
+
+/* Sidebar entry: a nav item with its key on the right. */
+.shortcuts-button .nav-kbd { margin-left: auto; }
+.sidebar.collapsed .shortcuts-button .nav-kbd { display: none; }
+@media (hover: none) { .shortcuts-button { display: none; } }
+
+/* -- /tasks: selecting rows -- */
+.task-select-slot { width: 28px; flex: none; align-self: stretch; display: grid; place-items: center; padding-left: var(--space-050); }
+.task-list-row .task-day { width: 56px; padding-left: var(--space-050); }
+.task-list-row + .task-list-row::before { left: 84px; }
+.task-select { width: 24px; height: 24px; padding: 0; display: grid; place-items: center; border: 0; border-radius: var(--r-sm); background: transparent; cursor: pointer; opacity: 0; transition: opacity .12s ease; }
+.task-select-box { width: 16px; height: 16px; display: grid; place-items: center; border: 1.5px solid var(--color-border-strong); border-radius: 4px; background: var(--color-surface); color: var(--color-on-accent); }
+.task-select:hover .task-select-box { border-color: var(--color-accent); }
+.task-select[aria-checked="true"] .task-select-box { border-color: var(--color-accent); background: var(--color-accent); }
+.task-list-row:hover .task-select, .task-list-row:focus-within .task-select, .task-list.selecting .task-select, .task-select:focus-visible { opacity: 1; }
+.task-list-row.selected .task-list-face, .task-list-row.selected:hover .task-list-face { background: var(--color-accent-soft); }
+.task-list-row.selected .task-select-slot, .task-list-row.selected .task-day, .task-list-row.selected .task-list-lead { background: var(--color-accent-soft); }
+@media (hover: none) { .task-select { opacity: .75; } }
+
+/* The bulk bar: pinned to the bottom of the viewport while rows are selected. */
+.bulk-bar {
+  position: sticky; bottom: calc(var(--space-200) + env(safe-area-inset-bottom)); z-index: var(--z-popover);
+  width: fit-content; max-width: 100%; margin: var(--space-200) auto 0; padding: var(--space-100) var(--space-100) var(--space-100) var(--space-200);
+  display: flex; align-items: center; gap: var(--space-150);
+  border: 1px solid var(--color-border-strong); border-radius: var(--r-lg); background: var(--color-surface); box-shadow: var(--shadow-lg);
+  animation: fade .15s ease;
+}
+.bulk-count { color: var(--color-text); font-size: var(--font-size-200); font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bulk-actions { display: flex; align-items: center; gap: var(--space-100); }
+.bulk-actions .btn { display: inline-flex; align-items: center; gap: var(--space-050); white-space: nowrap; }
+.bulk-move { position: relative; }
+.bulk-move-menu { bottom: calc(100% + 6px); left: 0; width: 230px; animation: fade .12s ease; }
+.menu-item-label { flex: 1; min-width: 0; }
+.menu-item-hint { color: var(--color-text-subtle); font-size: var(--font-size-100); font-variant-numeric: tabular-nums; }
+.bulk-move-date { padding: var(--space-050) var(--space-100) var(--space-100); display: grid; gap: var(--space-050); color: var(--color-text-subtle); font-size: var(--font-size-100); }
+.bulk-move-date input { height: 32px; padding: 0 var(--space-100); border: 1px solid var(--color-border-input); border-radius: var(--r-sm); background: var(--color-surface); color: var(--color-text); font-size: var(--font-size-200); }
+.bulk-clear { height: 32px; padding: 0 var(--space-100); display: inline-flex; align-items: center; gap: var(--space-050); border: 0; border-radius: var(--r-md); background: transparent; color: var(--color-text-subtle); cursor: pointer; }
+.bulk-clear:hover { background: var(--color-bg); color: var(--color-text); }
+
+@media (max-width: 580px) {
+  .task-select-slot { width: 24px; padding-left: 2px; }
+  .task-list-row .task-day { width: 48px; padding-left: 0; }
+  .task-list-row + .task-list-row::before { left: 72px; }
+  .bulk-bar { width: auto; padding: var(--space-100); flex-wrap: wrap; justify-content: space-between; gap: var(--space-100); }
+  .bulk-count { padding-left: var(--space-100); }
+  .bulk-actions { order: 3; width: 100%; }
+  .bulk-actions > * { flex: 1; }
+  .bulk-actions .btn { width: 100%; justify-content: center; padding-inline: var(--space-100); }
+  .bulk-clear .kbd-group { display: none; }
+  .tasks-page:has(.bulk-bar) .tasks-fab { display: none; }
+}
+}

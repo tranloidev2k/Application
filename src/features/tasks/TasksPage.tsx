@@ -17,6 +17,10 @@ import { listedDay, noteExcerpt, queryTaskItems, rowTime, SORT_OPTIONS, splitTit
 import { TasksListSkeleton } from './TasksSkeleton'
 import { TodaySummary } from './TodaySummary'
 import { useTaskListQuery } from './useTaskListQuery'
+import { BulkBar } from './BulkBar'
+import { useRowSelection } from './useRowSelection'
+import { useShortcut } from '../../components/shortcuts/useShortcut'
+import { NAV_FOCUS, NAV_ITEM, NAV_KEY } from '../../components/shortcuts/navigation'
 import { buttonClass } from '../../components/ui/Button'
 
 /** How long a task ticked off in 'Cần làm' stays in place (struck through) before it leaves, so the tick can be seen and undone. */
@@ -72,7 +76,7 @@ export function TasksPage({ applications, ready, navigate, updateApplication, to
   toast: ToastFn
 }) {
   const now = useMinuteClock()
-  const { events, deadlinesByDay, openCreate, openEvent, openDeadline, toggleTask, moveEvent, moveEvents, overlays, personalStatus, reloadPersonal } = useEventOverlays({ applications, now, navigate, updateApplication, toast })
+  const { events, deadlinesByDay, openCreate, openEvent, openDeadline, toggleTask, setManyCompleted, moveEvent, moveEvents, deleteEvents, overlays, personalStatus, reloadPersonal } = useEventOverlays({ applications, now, navigate, updateApplication, toast })
   const { requestStatusChange, statusModal } = useStatusChange(updateApplication, toast)
   const list = useTaskListQuery()
   const [leaving, setLeaving] = useState<string[]>([])
@@ -104,7 +108,29 @@ export function TasksPage({ applications, ready, navigate, updateApplication, to
     scrollToToday.current = false
     todayRef.current?.scrollIntoView({ block: 'center' })
   })
-  const selectTab = (tab: TaskTab) => { scrollToToday.current = true; list.setTab(tab) }
+  // Rows with a tick (application and personal tasks) can be selected for the bulk bar; interviews and deadlines cannot.
+  const selectableKeys = useMemo(() => items.filter(item => item.checkEvent && !item.leaving).map(item => item.key), [items])
+  const selection = useRowSelection(selectableKeys)
+  const selectedItems = items.filter(item => selection.isSelected(item.key))
+  const selectedEvents = selectedItems.flatMap(item => item.checkEvent ? [item.checkEvent] : [])
+  const bulkDone = (action: () => void) => { action(); selection.clear() }
+  /** Each task keeps its own time of day on the new day; one with no due time gets 09:00. */
+  const moveSelection = (day: Date) => bulkDone(() => moveEvents(selectedItems.flatMap(item => {
+    if (!item.checkEvent) return []
+    const target = new Date(day)
+    if (item.start) target.setHours(item.start.getHours(), item.start.getMinutes(), 0, 0)
+    else target.setHours(9, 0, 0, 0)
+    return [{ event: item.checkEvent, target }]
+  })))
+
+  useShortcut('create', () => { openCreate(new Date()) })
+  useShortcut('toggle-select', ({ navKey }) => {
+    if (!navKey || !selectableKeys.includes(navKey)) return false
+    selection.toggle(navKey)
+  })
+  useShortcut('clear-selection', selection.selected.length ? () => { selection.clear() } : undefined)
+
+  const selectTab = (tab: TaskTab) => { scrollToToday.current = true; selection.clear(); list.setTab(tab) }
   const selectSort = (sort: TaskSort) => { scrollToToday.current = true; list.setSort(sort) }
 
   const tick = (item: TaskListItem) => {
@@ -184,7 +210,7 @@ export function TasksPage({ applications, ready, navigate, updateApplication, to
       </div>}
       <section id="task-list-panel" className="table-panel task-list-panel" role="tabpanel" aria-label={TAB_OPTIONS.find(option => option.value === list.tab)?.label}>
         {items.length
-          ? <ul className="task-list">
+          ? <ul className={`task-list ${selection.selected.length ? 'selecting' : ''}`}>
             {pinned > 0 && <li className="task-list-heading overdue">
               <span>Quá hạn <span className="count-pill">{pinned}</span></span>
               {movableOverdue.length > 0 && <button type="button" className={buttonClass('subtle', 'sm')} onClick={moveOverdueToToday}>
@@ -209,6 +235,8 @@ export function TasksPage({ applications, ready, navigate, updateApplication, to
                   rowRef={index === todayAt && !todayEmpty ? todayRef : undefined}
                   onOpen={open(item)}
                   onToggle={() => tick(item)}
+                  selected={selection.isSelected(item.key)}
+                  onSelect={item.checkEvent && !item.leaving ? event => selection.toggle(item.key, event) : undefined}
                   onTomorrow={item.event && item.start ? () => moveEvent(item.event!, sameTimeOn(item.start!, now, 1)) : undefined}
                   onApplied={item.deadline ? () => requestStatusChange(item.deadline!.application, 'APPLIED') : undefined}
                 />
@@ -224,13 +252,23 @@ export function TasksPage({ applications, ready, navigate, updateApplication, to
           </div>}
       </section>
     </>}
+    {selection.selected.length > 0 && <BulkBar
+      count={selection.selected.length}
+      allDone={selectedItems.every(item => item.completed)}
+      now={now}
+      onComplete={() => bulkDone(() => setManyCompleted(selectedEvents, true))}
+      onReopen={() => bulkDone(() => setManyCompleted(selectedEvents, false))}
+      onMove={moveSelection}
+      onDelete={() => bulkDone(() => deleteEvents(selectedEvents))}
+      onClear={selection.clear}
+    />}
     <button type="button" className={buttonClass('primary', 'md', 'tasks-fab')} aria-label="Thêm việc" onClick={addTask}><Plus size={22} aria-hidden="true" /></button>
     {overlays}
     {statusModal}
   </div>
 }
 
-function TaskListRow({ item, now, tab, day, dayStart, rowRef, onOpen, onToggle, onTomorrow, onApplied }: {
+function TaskListRow({ item, now, tab, day, dayStart, rowRef, onOpen, onToggle, onTomorrow, onApplied, selected, onSelect }: {
   item: TaskListItem
   now: Date
   tab: TaskTab
@@ -243,6 +281,9 @@ function TaskListRow({ item, now, tab, day, dayStart, rowRef, onOpen, onToggle, 
   onToggle: () => void
   onTomorrow?: () => void
   onApplied?: () => void
+  selected: boolean
+  /** Toggles the row in the selection (Shift: a range); absent for rows that cannot be selected. */
+  onSelect?: (event: MouseEvent<HTMLElement>) => void
 }) {
   const { event, deadline } = item
   const time = rowTime(item, now, tab)
@@ -256,7 +297,20 @@ function TaskListRow({ item, now, tab, day, dayStart, rowRef, onOpen, onToggle, 
   const sub = [kindLabel, item.company, note].filter(Boolean)
   // Phones drop the time column: the sub-line opens with the time, or with how late it is.
   const mobileTime = time.late ? time.secondary : time.primary !== 'Chưa có hạn' ? time.primary : ''
-  return <li ref={rowRef} className={`task-list-row ${item.kind} ${done ? 'completed' : ''} ${item.leaving ? 'leaving' : ''} ${item.overdue ? 'overdue' : ''} ${item.start ? '' : 'undated'} ${dayStart ? 'day-start' : ''}`}>
+  return <li
+    ref={rowRef}
+    className={`task-list-row ${item.kind} ${done ? 'completed' : ''} ${item.leaving ? 'leaving' : ''} ${item.overdue ? 'overdue' : ''} ${item.start ? '' : 'undated'} ${dayStart ? 'day-start' : ''} ${selected ? 'selected' : ''}`}
+    {...{ [NAV_ITEM]: '', [NAV_KEY]: item.key }}
+  >
+    <span className="task-select-slot">{onSelect && <button
+      type="button"
+      role="checkbox"
+      aria-checked={selected}
+      className="task-select"
+      aria-label={`Chọn: ${item.title}`}
+      title="Chọn (X) · Shift+click để chọn một dải"
+      onClick={onSelect}
+    ><span className="task-select-box" aria-hidden="true">{selected && <Check size={11} strokeWidth={3} />}</span></button>}</span>
     <span className="task-day">{day !== undefined && <DayBadge day={day} now={now} overdue={item.overdue} />}</span>
     {item.checkEvent
       ? <button
@@ -270,7 +324,7 @@ function TaskListRow({ item, now, tab, day, dayStart, rowRef, onOpen, onToggle, 
         <span className="calendar-check-box" aria-hidden="true">{done && <Check size={12} strokeWidth={3} />}</span>
       </button>
       : <span className="task-list-lead" title={TASK_KIND_LABEL[item.kind]} aria-hidden="true">{item.kind === 'interview' ? <Video size={15} strokeWidth={2.25} /> : <Flag size={15} strokeWidth={2.25} />}</span>}
-    <div className="task-list-face" role="button" tabIndex={0} aria-label={label} onClick={onOpen} onKeyDown={onOpen}>
+    <div className="task-list-face" role="button" tabIndex={0} aria-label={label} onClick={onOpen} onKeyDown={onOpen} {...{ [NAV_FOCUS]: '' }}>
       <span className="task-row-main">
         <span className="task-row-title">
           {tag && <span className="task-row-tag">{tag}</span>}

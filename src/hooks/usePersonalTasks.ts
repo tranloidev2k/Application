@@ -76,10 +76,10 @@ export function usePersonalTasks(toast: ToastFn, silentLoadError = false) {
   }, [change])
 
   // Removes exactly these tasks (those still present), e.g. to undo `addMany`.
-  const removeMany = useCallback((ids: string[], success: string) => {
+  const removeMany = useCallback((ids: string[], success: string, toastOptions?: ToastOptions) => {
     const present = latest.current.filter(item => ids.includes(item.id)).map(item => item.id)
     if (!present.length) return Promise.resolve()
-    return change(latest.current.filter(item => !present.includes(item.id)), () => deletePersonalTasks(present), success)
+    return change(latest.current.filter(item => !present.includes(item.id)), () => deletePersonalTasks(present), success, toastOptions)
   }, [change])
 
   return { tasks, status, reload, save, remove, addMany, removeMany }
