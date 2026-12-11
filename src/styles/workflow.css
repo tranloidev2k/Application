@@ -180,4 +180,41 @@
   .filter-bar .popover:nth-last-child(2) .popover-panel { left: auto; right: auto; }
   .display-menu, .saved-views-menu { width: min(320px, calc(100vw - 32px)); }
 }
+
+/* -- Editing a value in place (application detail) -- */
+.inline-edit-view {
+  max-width: 100%; min-height: 28px; margin-left: calc(-1 * var(--space-050)); padding: 0 var(--space-050);
+  display: inline-flex; align-items: center; gap: var(--space-050);
+  border: 1px solid transparent; border-radius: var(--r-sm); background: transparent;
+  color: var(--color-text); font-size: var(--font-size-200); font-weight: 500; text-align: left; cursor: text;
+  transition: background-color .15s ease, border-color .15s ease;
+}
+.inline-edit-view:hover { border-color: var(--color-border); background: var(--color-surface-subtle); }
+.inline-edit-value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.inline-edit-pencil { flex: none; color: var(--color-text-subtle); opacity: 0; transition: opacity .15s ease; }
+.inline-edit-view:hover .inline-edit-pencil, .inline-edit-view:focus-visible .inline-edit-pencil { opacity: 1; }
+.inline-edit-view.empty { color: var(--color-text-subtle); font-size: var(--font-size-100); cursor: pointer; }
+.inline-edit-view.empty:hover { color: var(--color-text); }
+.inline-edit-add { display: inline-flex; align-items: center; gap: var(--space-050); }
+.inline-edit-view.multiline { width: calc(100% + var(--space-100)); padding: var(--space-050); align-items: flex-start; }
+.inline-edit-view.multiline .inline-edit-value { color: var(--color-text-muted); font-weight: 400; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+.inline-edit-view.multiline .inline-edit-pencil { margin-top: 4px; margin-left: auto; }
+
+.inline-edit-field { width: 100%; display: grid; gap: var(--space-050); }
+.inline-edit-input {
+  width: 100%; min-width: 0; height: 32px; padding: 0 var(--space-100);
+  border: 1px solid var(--color-focus); border-radius: var(--r-sm); outline: 0; box-shadow: var(--focus-ring);
+  background: var(--color-surface); color: var(--color-text); font-size: var(--font-size-200);
+}
+textarea.inline-edit-input { height: auto; padding: var(--space-100); line-height: 1.5; resize: vertical; }
+.inline-edit-input[aria-invalid="true"] { border-color: var(--color-danger); box-shadow: 0 0 0 3px var(--color-danger-soft); }
+.inline-edit-hint { color: var(--color-text-subtle); font-size: var(--font-size-100); }
+.inline-edit-error { display: flex; align-items: center; gap: var(--space-050); color: var(--color-danger); font-size: var(--font-size-100); font-style: normal; }
+.info-item dd .inline-edit-field { margin-top: 2px; }
+
+.contact-fields { margin: var(--space-150) 0 0; display: grid; gap: var(--space-100); }
+.contact-fields dt { color: var(--color-text-subtle); font-size: var(--font-size-100); font-weight: 500; }
+.contact-fields dd { min-width: 0; margin: 2px 0 0; }
+.contact-card a.contact-mail { margin-top: var(--space-150); }
+.quick-note h3 { margin-bottom: var(--space-100); }
 }

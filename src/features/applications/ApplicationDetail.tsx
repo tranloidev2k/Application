@@ -13,6 +13,8 @@ import { DetailHero } from './detail/DetailHero'
 import { DetailTab, DetailTabs } from './detail/DetailTabs'
 import { ApplicationUpdate, cancelInterviewWithUndo, completeTaskWithUndo, deleteNoteWithUndo, deleteTaskWithUndo } from './detail/detailActions'
 import { InfoPanel } from './detail/InfoPanel'
+import type { FieldEditor } from './detail/fieldEditor'
+import { InlineEdit } from '../../components/ui/InlineEdit'
 import { Interviews } from './detail/Interviews'
 import { NextStepCard } from './detail/NextStepCard'
 import { Tasks } from './detail/Tasks'
@@ -81,12 +83,24 @@ export function ApplicationDetail({ application, updateApplication, onDelete, na
 
   const openTasks = application.tasks.filter(task => !task.completedAt).length
 
+  // One field changed in place: saved at once, with 'Hoàn tác' putting back the value it had.
+  const editField: FieldEditor = (field, label, value) => {
+    const previous = application[field]
+    const next = value || undefined
+    if (previous === next) return
+    update(a => ({ ...a, [field]: next, updatedAt: new Date().toISOString() }))
+    toast(next ? `Đã cập nhật ${label.toLowerCase()}` : `Đã xóa ${label.toLowerCase()}`, {
+      actionLabel: 'Hoàn tác',
+      onAction: () => update(a => ({ ...a, [field]: previous, updatedAt: new Date().toISOString() })),
+    })
+  }
+
   return <div className="page detail-page">
     <button type="button" className="back-button" onClick={() => navigate('/applications')}><ArrowLeft size={17} /> Tất cả đơn ứng tuyển</button>
     <DetailHero application={application} onSelectStatus={selectStatus} onOtherStatus={() => setModal({ kind: 'status' })} onDelete={() => setModal({ kind: 'delete' })} />
     <div className="detail-layout">
       <div className="detail-main">
-        <InfoPanel application={application} toast={toast} />
+        <InfoPanel application={application} toast={toast} onEdit={editField} />
         <section className="panel activity-panel">
           <DetailTabs label="Hoạt động của đơn" active={tab} onChange={setTab} tabs={[
             { id: 'timeline', label: 'Dòng thời gian', count: entries.length, panel: <Timeline entries={entries} now={now} onAddNote={() => setModal({ kind: 'note' })} onDeleteNote={noteId => deleteNoteWithUndo(update, toast, noteId)} /> },
@@ -103,8 +117,11 @@ export function ApplicationDetail({ application, updateApplication, onDelete, na
           onMarkApplied={() => selectStatus('APPLIED')}
           onAddTask={initialTitle => setModal({ kind: 'task', initialTitle })}
         />
-        <ContactCard application={application} />
-        {application.notes && <section className="panel quick-note"><h3>Ghi chú nhanh</h3><p>{application.notes}</p></section>}
+        <ContactCard application={application} onEdit={editField} />
+        <section className="panel quick-note">
+          <h3>Ghi chú nhanh</h3>
+          <InlineEdit label="Ghi chú nhanh" type="textarea" value={application.notes} placeholder="Điều cần nhớ về đơn này" onSave={value => editField('notes', 'Ghi chú nhanh', value)} />
+        </section>
       </aside>
     </div>
     {modal?.kind === 'status' && <StatusModal application={application} onClose={closeModal} onSave={saveStatus} />}
