@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useMemo, useState } from 'react'
+import { useCreateHandler } from '../../components/create/createRequest'
 import { ArrowLeft } from 'lucide-react'
 import { Application, Interview, JobTask, Note, Status } from '../../types'
 import type { ToastFn, UpdateApplicationFn } from '../../context/AppDataContext'
@@ -8,13 +9,12 @@ import { useNow } from '../../hooks/useNow'
 import { uid } from '../../utils/id'
 import { applyStatusChange } from '../../utils/status'
 import { ConfirmModal } from '../../components/ui/ConfirmModal'
-import { ContactCard } from './detail/ContactCard'
 import { DetailHero } from './detail/DetailHero'
 import { DetailTab, DetailTabs } from './detail/DetailTabs'
 import { ApplicationUpdate, cancelInterviewWithUndo, completeTaskWithUndo, deleteNoteWithUndo, deleteTaskWithUndo } from './detail/detailActions'
-import { InfoPanel } from './detail/InfoPanel'
+import { AboutPanel } from './detail/AboutPanel'
+import { DetailsPanel } from './detail/DetailsPanel'
 import type { FieldEditor } from './detail/fieldEditor'
-import { InlineEdit } from '../../components/ui/InlineEdit'
 import { Interviews } from './detail/Interviews'
 import { NextStepCard } from './detail/NextStepCard'
 import { Tasks } from './detail/Tasks'
@@ -45,6 +45,8 @@ export function ApplicationDetail({ application, updateApplication, onDelete, na
   const [tab, setTab] = useState<DetailTab>('timeline')
   const [modal, setModal] = useState<DetailModal>(null)
   const closeModal = () => setModal(null)
+  useCreateHandler('interview', () => setModal({ kind: 'interview' }))
+  useCreateHandler('task', () => setModal({ kind: 'task' }))
 
   const selectStatus = (status: Status) => requestStatusChange(application, status)
   const saveStatus = (status: Status, appliedAt?: string) => { closeModal(); commitStatusChange(application, status, appliedAt) }
@@ -100,7 +102,7 @@ export function ApplicationDetail({ application, updateApplication, onDelete, na
     <DetailHero application={application} onSelectStatus={selectStatus} onOtherStatus={() => setModal({ kind: 'status' })} onDelete={() => setModal({ kind: 'delete' })} />
     <div className="detail-layout">
       <div className="detail-main">
-        <InfoPanel application={application} toast={toast} onEdit={editField} />
+        <AboutPanel application={application} onEditNotes={value => editField('notes', 'Ghi chú nhanh', value)} />
         <section className="panel activity-panel">
           <DetailTabs label="Hoạt động của đơn" active={tab} onChange={setTab} tabs={[
             { id: 'timeline', label: 'Dòng thời gian', count: entries.length, panel: <Timeline entries={entries} now={now} onAddNote={() => setModal({ kind: 'note' })} onDeleteNote={noteId => deleteNoteWithUndo(update, toast, noteId)} /> },
@@ -109,6 +111,7 @@ export function ApplicationDetail({ application, updateApplication, onDelete, na
           ]} />
         </section>
       </div>
+      {/* Next steps first; 'Chi tiết' below it stays in view (sticky) while the activity column scrolls. */}
       <aside className="detail-aside">
         <NextStepCard
           application={application}
@@ -117,11 +120,7 @@ export function ApplicationDetail({ application, updateApplication, onDelete, na
           onMarkApplied={() => selectStatus('APPLIED')}
           onAddTask={initialTitle => setModal({ kind: 'task', initialTitle })}
         />
-        <ContactCard application={application} onEdit={editField} />
-        <section className="panel quick-note">
-          <h3>Ghi chú nhanh</h3>
-          <InlineEdit label="Ghi chú nhanh" type="textarea" value={application.notes} placeholder="Điều cần nhớ về đơn này" onSave={value => editField('notes', 'Ghi chú nhanh', value)} />
-        </section>
+        <DetailsPanel application={application} onStatusChange={selectStatus} toast={toast} onEdit={editField} />
       </aside>
     </div>
     {modal?.kind === 'status' && <StatusModal application={application} onClose={closeModal} onSave={saveStatus} />}

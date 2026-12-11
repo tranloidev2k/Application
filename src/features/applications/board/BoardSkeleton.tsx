@@ -4,7 +4,7 @@ export function BoardSkeleton() {
     <span className="sr-only" role="status">Đang tải bảng trạng thái…</span>
     <div className="board-layout" aria-hidden="true">
       <div className="board-viewport"><div className="board">
-        {[2, 1, 1, 1, 0].map((cards, column) => <div className="board-column" key={column}>
+        {[2, 1, 1, 1].map((cards, column) => <div className="board-column" key={column}>
           <div className="board-column-head"><span className="skeleton sk-head" /></div>
           <div className="board-column-body">
             {Array.from({ length: cards }, (_, card) => <div className="board-card" key={card}>
@@ -14,7 +14,7 @@ export function BoardSkeleton() {
           </div>
         </div>)}
       </div></div>
-      <div className="board-rails">{[0, 1].map(rail => <div className="board-column board-rail" key={rail} />)}</div>
+      <div className="board-column board-closed" />
     </div>
   </section>
 }

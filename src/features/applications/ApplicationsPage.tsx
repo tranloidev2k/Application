@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { X } from 'lucide-react'
 import { Application, JobTask } from '../../types'
 import type { SyncState, ToastFn, UpdateApplicationFn } from '../../context/AppDataContext'
 import { useDelayElapsed } from '../../hooks/useDelayElapsed'
@@ -14,6 +15,8 @@ import { FilterBar } from './list/FilterBar'
 import { ListSkeleton } from './list/ListSkeleton'
 import { ListView } from './list/ListView'
 import { OnboardingEmpty } from './list/OnboardingEmpty'
+import { QuickFilterChips } from './list/QuickFilterChips'
+import { StatusTabs } from './list/StatusTabs'
 import { useApplicationsQuery } from './list/useApplicationsQuery'
 import { useApplicationsView } from './list/useApplicationsView'
 import { DisplayMenu } from './list/DisplayMenu'
@@ -21,8 +24,8 @@ import { DisplayFieldsContext, useStoredDisplayFields } from './list/displayFiel
 import { SavedViewsMenu } from './list/SavedViewsMenu'
 import { APPLY_VIEW_EVENT } from './list/savedViews'
 import { parseView } from './list/useApplicationsView'
-import { useShortcut } from '../../components/shortcuts/useShortcut'
 import { TaskModal } from './modals/TaskModal'
+import { ApplicationPeek } from './peek/ApplicationPeek'
 import { softDeleteApplication } from './softDeleteApplication'
 import { useStatusChange } from './useStatusChange'
 
@@ -52,10 +55,12 @@ export function ApplicationsPage({ applications, navigate, updateApplication, to
   const loading = !ready || !nowMs || (!hasLive && syncState === 'connecting' && !skeletonCapped)
   const [view, setView] = useApplicationsView()
   const board = view === 'board'
-  const list = useApplicationsQuery(applications, loading, view)
+  const list = useApplicationsQuery(applications, loading, view, now)
   const { requestStatusChange, statusModal, pendingChange } = useStatusChange(updateApplication, toast)
   const [deleteTarget, setDeleteTarget] = useState<Application | null>(null)
-  const [taskTarget, setTaskTarget] = useState<Application | null>(null)
+  const [taskTarget, setTaskTarget] = useState<{ app: Application; initialTitle?: string } | null>(null)
+  const peekApp = list.peek ? list.live.find(app => app.id === list.peek) : undefined
+  const openPeek = (app: Application) => list.setPeek(app.id)
   const [fields, setFields] = useStoredDisplayFields()
 
   /** Opens a saved view: its layout (list when it names none), filters, sort and grouping. */
@@ -71,7 +76,6 @@ export function ApplicationsPage({ applications, navigate, updateApplication, to
     window.addEventListener(APPLY_VIEW_EVENT, onApply)
     return () => window.removeEventListener(APPLY_VIEW_EVENT, onApply)
   }, [applyViewRef])
-  useShortcut('create', () => { navigate('/applications/new') })
 
   const interviewCount = list.live.filter(app => app.status === 'INTERVIEW').length
   const offerCount = list.live.filter(app => app.status === 'OFFER').length
@@ -79,13 +83,14 @@ export function ApplicationsPage({ applications, navigate, updateApplication, to
 
   const addTask = (task: JobTask) => {
     if (!taskTarget) return
-    const { id } = taskTarget
+    const { id } = taskTarget.app
     const updatedAt = new Date().toISOString()
     updateApplication(id, app => ({ ...app, tasks: [task, ...app.tasks], updatedAt }))
     setTaskTarget(null)
     toast('Đã thêm việc cần làm')
     // The '+ Thêm bước tiếp theo' button that opened the dialog is replaced by the new task, so focus the row's title.
-    window.requestAnimationFrame(() => document.getElementById(applicationLinkId(id))?.focus())
+    // From the peek, the dialog's own focus return goes back into the panel.
+    if (!peekApp) window.requestAnimationFrame(() => document.getElementById(applicationLinkId(id))?.focus())
   }
 
   const confirmDelete = () => {
@@ -101,12 +106,28 @@ export function ApplicationsPage({ applications, navigate, updateApplication, to
         <SavedViewsMenu params={list.viewParams} onApply={savedView => applyView(savedView.params)} toast={toast} />
         <DisplayMenu view={view} onView={setView} sort={list.sort} onSort={list.setSort} group={list.group} onGroup={list.setGroup} fields={fields} onFields={setFields} />
       </FilterBar>
+      <QuickFilterChips value={list.quick} counts={list.quickCounts} onChange={list.setQuick} />
+      <StatusTabs total={list.searchedCount} counts={list.statusCounts} selected={list.statuses} onChange={list.setStatuses} />
+      {list.filtersActive && <div className="active-filter">
+        <span>{list.filtered.length} kết quả phù hợp</span>
+        <button type="button" onClick={list.clear}><X size={14} aria-hidden="true" /> Xóa bộ lọc</button>
+      </div>}
       {board
-        ? <BoardView list={list} now={now} navigate={navigate} onMove={requestStatusChange} pending={pendingChange} />
-        : <ListView list={list} now={now} navigate={navigate} onStatusSelect={requestStatusChange} onAddNext={setTaskTarget} onDelete={setDeleteTarget} />}
+        ? <BoardView list={list} now={now} navigate={navigate} onOpen={openPeek} onMove={requestStatusChange} pending={pendingChange} />
+        : <ListView list={list} now={now} navigate={navigate} onOpen={openPeek} onStatusSelect={requestStatusChange} onAddNext={app => setTaskTarget({ app })} onDelete={setDeleteTarget} />}
     </DisplayFieldsContext>}
+    {peekApp && !loading && <ApplicationPeek
+      key={peekApp.id}
+      application={peekApp}
+      now={now}
+      updateApplication={updateApplication}
+      toast={toast}
+      onStatusChange={status => requestStatusChange(peekApp, status)}
+      onAddTask={initialTitle => setTaskTarget({ app: peekApp, initialTitle })}
+      onClose={() => list.setPeek('')}
+    />}
     {statusModal}
-    {taskTarget && <TaskModal description={`${taskTarget.jobTitle} · ${taskTarget.companyName}`} onClose={() => setTaskTarget(null)} onSave={addTask} />}
+    {taskTarget && <TaskModal description={`${taskTarget.app.jobTitle} · ${taskTarget.app.companyName}`} initialTitle={taskTarget.initialTitle} onClose={() => setTaskTarget(null)} onSave={addTask} />}
     {deleteTarget && <ConfirmModal
       title="Xóa đơn ứng tuyển?"
       description={`Đơn “${deleteTarget.jobTitle}” tại ${deleteTarget.companyName} sẽ không còn xuất hiện trong danh sách và dashboard.`}

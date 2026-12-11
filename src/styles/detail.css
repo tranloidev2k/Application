@@ -5,9 +5,10 @@
 .detail-hero h1 { margin: 0; font-size: var(--font-size-500); letter-spacing: -.9px; line-height: 1.2; overflow-wrap: anywhere; }
 .detail-hero .eyebrow { margin-bottom: var(--space-050); font-size: var(--font-size-100); }
 .detail-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-100); }
-.detail-layout { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: var(--space-200); }
+.detail-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--space-200); }
 .detail-main { display: grid; gap: var(--space-200); align-content: start; }
-.detail-aside { display: grid; gap: var(--space-150); align-content: start; }
+.detail-aside { display: flex; flex-direction: column; gap: var(--space-150); }
+.detail-aside > .details-panel { position: sticky; top: var(--space-200); }
 
 /* Stage stepper: connected bars with labels. Done = filled, current = its status tone, upcoming = outlined. */
 .stage-stepper { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--space-200); }
@@ -34,29 +35,31 @@
 .stage-close { flex: none; }
 .status-trigger-button[aria-expanded="true"] { border-color: var(--color-border-input); background: var(--color-surface-subtle); }
 
-/* Info: every fact the user entered. Columns follow the panel's own width: one full row of 5 when it fits. */
-.info-panel { padding: var(--space-250) var(--space-300); container: info-panel / inline-size; }
-.info-grid { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-200) var(--space-200); }
-@container info-panel (min-width: 480px) { .info-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@container info-panel (min-width: 640px) { .info-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
-.info-item { min-width: 0; }
-.info-item dt { margin-bottom: var(--space-050); display: flex; align-items: center; gap: var(--space-050); color: var(--color-text-subtle); font-size: var(--font-size-100); font-weight: 500; white-space: nowrap; }
-.info-item dt svg { flex: none; }
-.info-item dd { min-width: 0; min-height: 28px; margin: 0; display: flex; align-items: center; }
-.info-item dd > span { overflow: hidden; color: var(--color-text); font-size: var(--font-size-200); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
-.info-add {
-  min-height: 28px; margin-left: calc(-1 * var(--space-050)); padding: 0 var(--space-050);
-  display: inline-flex; align-items: center; gap: var(--space-050);
-  border-radius: var(--r-sm); color: var(--color-text-subtle); font-size: var(--font-size-100); font-weight: 500; text-decoration: none;
-  transition: background-color .15s ease, color .15s ease;
-}
-.info-add:hover { background: var(--color-bg); color: var(--color-text); }
-.description { margin-top: var(--space-250); padding-top: var(--space-200); border-top: 1px solid var(--color-border); }
-.description h3 { margin-bottom: var(--space-100); font-size: var(--font-size-100); }
-.description-head { margin-bottom: var(--space-100); display: flex; align-items: center; justify-content: space-between; gap: var(--space-150); }
-.description-head h3 { margin: 0; }
-.description p, .quick-note p { margin: 0; color: var(--color-text-muted); font-size: var(--font-size-200); line-height: 1.65; white-space: pre-wrap; }
-.cv-content h3 { display: flex; align-items: center; gap: var(--space-100); }
+/* About: the application's own words (description, quick note, CV). */
+.about-panel { padding: var(--space-250) var(--space-300); display: grid; gap: var(--space-250); }
+.about-block + .about-block { padding-top: var(--space-200); border-top: 1px solid var(--color-border); }
+.about-block h2 { margin-bottom: var(--space-100); color: var(--color-text-muted); font-size: var(--font-size-100); line-height: var(--line-height-100); font-weight: 600; }
+.about-block p { margin: 0; color: var(--color-text); font-size: var(--font-size-200); line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Chi tiết: label and value rows, the fields that are still empty folded into 'Thêm thông tin'. */
+.details-panel { padding: var(--space-200) var(--space-250); }
+.details-title { margin-bottom: var(--space-100); font-size: var(--font-size-200); line-height: var(--line-height-200); font-weight: 600; }
+.details-list { margin: 0; display: grid; }
+.details-row { min-height: 36px; padding: var(--space-050) 0; display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: center; gap: var(--space-150); }
+.details-row dt { color: var(--color-text-subtle); font-size: var(--font-size-100); font-weight: 500; }
+.details-row dd { min-width: 0; margin: 0; color: var(--color-text); font-size: var(--font-size-200); overflow-wrap: anywhere; }
+.details-row dd a { color: var(--color-text); text-decoration: underline; text-decoration-color: var(--color-border-input); text-underline-offset: 3px; }
+.details-row dd a:hover { text-decoration-color: currentColor; }
+.details-row dd > a { display: inline-flex; align-items: center; gap: 2px; }
+.details-contact { display: grid; gap: 2px; }
+.details-copy { margin-left: calc(-1 * var(--space-100)); }
+.details-more { margin-top: var(--space-100); padding-top: var(--space-100); border-top: 1px solid var(--color-border); }
+.details-more summary { width: fit-content; min-height: 32px; display: flex; align-items: center; gap: var(--space-100); border-radius: var(--r-sm); color: var(--color-text-muted); font-size: var(--font-size-200); font-weight: 500; list-style: none; cursor: pointer; }
+.details-more summary::-webkit-details-marker { display: none; }
+.details-more summary:hover { color: var(--color-text); }
+.details-more ul { margin: var(--space-050) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-050); list-style: none; }
+.details-more a { min-height: 28px; padding: 0 var(--space-100); display: inline-flex; align-items: center; gap: var(--space-050); border: 1px dashed var(--color-border-strong); border-radius: var(--r-md); color: var(--color-text-muted); font-size: var(--font-size-100); font-weight: 500; text-decoration: none; }
+.details-more a:hover { border-style: solid; color: var(--color-text); }
 .cv-box { padding: var(--space-150) var(--space-150); border: 1px solid var(--color-border); border-radius: var(--r-md); background: var(--color-surface-subtle); }
 .cv-box .show-more { margin-top: var(--space-050); }
 
@@ -116,12 +119,12 @@
 .round-check { width: 21px; height: 21px; margin-top: 1px; display: grid; place-items: center; border: 1.5px solid var(--color-border-input); border-radius: 50%; background: transparent; color: var(--color-on-ink); cursor: pointer; }
 .detail-task.done .round-check { border-color: var(--color-ink); background: var(--color-ink); }
 
-/* Aside: next steps, contact, quick note */
-.detail-aside .panel { padding: var(--space-250); }
-.detail-aside h3 { margin-bottom: var(--space-100); font-size: var(--font-size-200); }
-.detail-aside p { color: var(--color-text-subtle); font-size: var(--font-size-200); line-height: 1.55; }
+/* Aside: next steps, then 'Chi tiết' */
+:is(.detail-aside, .peek-body) .next-step { padding: var(--space-250); }
+:is(.detail-aside, .peek-body) h3 { margin-bottom: var(--space-100); font-size: var(--font-size-200); }
+:is(.detail-aside, .peek-body) p { color: var(--color-text-subtle); font-size: var(--font-size-200); line-height: 1.55; }
 .next-step { padding-bottom: var(--space-100); }
-.detail-aside .next-step h3 { margin-bottom: var(--space-100); display: flex; align-items: center; gap: var(--space-100); }
+:is(.detail-aside, .peek-body) .next-step h3 { margin-bottom: var(--space-100); display: flex; align-items: center; gap: var(--space-100); }
 .next-step h3 svg { color: var(--color-accent); }
 .next-step-list { margin: 0 calc(-1 * var(--space-100)); padding: 0; display: grid; list-style: none; }
 .next-step-list > li { padding: var(--space-100) var(--space-100); }
@@ -148,12 +151,6 @@
 .next-step-action:hover { background: var(--color-bg); }
 .next-step-action.subtle { color: var(--color-text-muted); }
 .next-step-hint { display: block; margin-top: 2px; padding-left: var(--space-300); color: var(--color-text-subtle); font-size: var(--font-size-100); }
-.contact-person { margin-top: var(--space-150); display: flex; align-items: center; gap: var(--space-100); }
-.contact-person > span { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: var(--color-bg); color: var(--color-text-subtle); }
-.contact-person strong, .contact-person small { display: block; }
-.contact-person strong { font-size: var(--font-size-200); }
-.contact-person small { color: var(--color-text-subtle); font-size: var(--font-size-100); }
-.contact-card a { margin-top: var(--space-150); display: flex; align-items: center; gap: var(--space-100); color: var(--color-ink); font-size: var(--font-size-200); text-decoration: none; overflow-wrap: anywhere; }
 
 @media (max-width: 1100px) {
   .detail-hero { grid-template-columns: minmax(0, 1fr); align-items: start; }
@@ -162,8 +159,9 @@
 
 @media (max-width: 850px) {
   .detail-layout { grid-template-columns: 1fr; }
-  .detail-aside { grid-template-columns: repeat(2, 1fr); }
-  .quick-note { grid-column: 1 / -1; }
+  /* One column: 'Chi tiết' comes first, under the title, and no longer sticks. */
+  .detail-aside { order: -1; }
+  .detail-aside > .details-panel { position: static; order: -1; }
 }
 
 @media (max-width: 580px) {
@@ -174,11 +172,8 @@
   .detail-actions .btn-secondary { flex: 1 1 0; padding: 0 var(--space-100); }
   .stage-stepper { flex-wrap: wrap; gap: var(--space-100); }
   .stage-track { flex-basis: 100%; grid-template-columns: repeat(5, minmax(96px, 1fr)); overflow-x: auto; }
-  .info-panel { padding: var(--space-200); }
-  .info-grid { gap: var(--space-200); }
+  .about-panel { padding: var(--space-200); }
   .tab-toolbar { padding: var(--space-200); }
   .timeline { padding: 0 var(--space-200) var(--space-200); }
-  .detail-aside { grid-template-columns: 1fr; }
-  .quick-note { grid-column: auto; }
 }
 }

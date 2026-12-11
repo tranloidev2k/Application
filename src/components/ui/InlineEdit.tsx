@@ -11,7 +11,7 @@ export type InlineEditType = 'text' | 'date' | 'email' | 'url' | 'textarea'
  * 'Thêm …' button instead of a dash. `validate` returns an error to keep the field open with that message; nothing is
  * saved while it is invalid. `onSave` gets the trimmed text ('' to clear) and is only called when it changed.
  */
-export function InlineEdit({ label, value, display, type = 'text', placeholder, max, maxLength = 200, validate, onSave, className = '' }: {
+export function InlineEdit({ label, value, display, type = 'text', placeholder, max, maxLength = 200, validate, onSave, className = '', autoEdit = false }: {
   /** The field's name, for the input's label and the empty state ('Thêm hạn nộp'). */
   label: string
   value?: string
@@ -25,9 +25,11 @@ export function InlineEdit({ label, value, display, type = 'text', placeholder, 
   validate?: (value: string) => string | undefined
   onSave: (value: string) => void
   className?: string
+  /** Opens already editing (a field just picked from 'Thêm thông tin'). */
+  autoEdit?: boolean
 }) {
-  const [editing, setEditing] = useState(false)
-  const [draft, setDraft] = useState('')
+  const [editing, setEditing] = useState(autoEdit)
+  const [draft, setDraft] = useState(autoEdit ? value ?? '' : '')
   const [error, setError] = useState<string>()
   const inputId = useId()
   const errorId = `${inputId}-error`

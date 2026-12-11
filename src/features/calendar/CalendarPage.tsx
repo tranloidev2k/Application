@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
+import { useCreateHandler } from '../../components/create/createRequest'
 import { Application } from '../../types'
 import type { ToastFn, UpdateApplicationFn } from '../../context/AppDataContext'
 import { useMinuteClock } from '../../hooks/useMinuteClock'
@@ -17,7 +18,6 @@ import { MonthView } from './MonthView'
 import { focusIfConnected, useEventOverlays } from './useEventOverlays'
 import { WeekView } from './WeekView'
 import { AgendaView } from './AgendaView'
-import { useShortcut } from '../../components/shortcuts/useShortcut'
 
 /** Below this width the calendar opens on the agenda. */
 const PHONE_QUERY = '(max-width: 640px)'
@@ -73,7 +73,6 @@ export function CalendarPage({ applications, ready, navigate, updateApplication,
     if (new URLSearchParams(window.location.search).get('view') || !window.matchMedia(PHONE_QUERY).matches) return
     queueMicrotask(() => setView('agenda'))
   }, [])
-  useShortcut('create', () => { openCreate(new Date()) })
 
   useEffect(() => {
     const restoreCalendarState = () => {
@@ -88,6 +87,7 @@ export function CalendarPage({ applications, ready, navigate, updateApplication,
   const openDayList = useCallback((day: Date, events: CalendarEvent[], deadlines: CalendarDeadline[], opener: HTMLElement) => {
     setDayList({ day, events, deadlines, anchor: opener.getBoundingClientRect(), opener })
   }, [])
+  useCreateHandler('task', () => openCreate(new Date()))
   const monthHandlers = { onCreate: openCreateOnDay, onOpenEvent: openEvent, onOpenDeadline: openDeadline, onToggle: toggleTask, onMore: openDayList }
 
   return <div className="page calendar-page">
@@ -99,7 +99,6 @@ export function CalendarPage({ applications, ready, navigate, updateApplication,
         onToday={() => setCalendarUrl(view, new Date())}
         onStep={step}
         onView={nextView => setCalendarUrl(nextView, cursor)}
-        onAdd={() => openCreate(new Date())}
       />
       {personalStatus === 'loading' && <div className="calendar-loading-bar" role="status"><span className="sr-only">Đang tải lịch…</span></div>}
       {(personalStatus === 'error' || personalStatus === 'retrying') && <LoadError

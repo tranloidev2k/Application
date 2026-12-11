@@ -4,7 +4,7 @@
  * here while it is mounted. The most recently registered handler for an action runs; with none, the listener's
  * fallback applies (C opens 'Thêm đơn ứng tuyển', / focuses the page's search box).
  */
-export type ShortcutAction = 'create' | 'search' | 'toggle-select' | 'clear-selection'
+export type ShortcutAction = 'search' | 'toggle-select' | 'clear-selection'
 /** Context for row actions: the `data-nav-key` of the focused list row, if any. */
 export type ShortcutContext = { navKey?: string }
 /** Return false to let the next handler (or the fallback) take the key. */

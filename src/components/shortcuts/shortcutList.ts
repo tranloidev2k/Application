@@ -5,12 +5,13 @@ export type ShortcutGroup = { title: string; rows: ShortcutRow[] }
 export const SHORTCUT_GROUPS: ShortcutGroup[] = [
   { title: 'Chung', rows: [
     { keys: [['?']], label: 'Mở bảng phím tắt này' },
-    { keys: [['C']], label: 'Tạo mới (việc ở Công việc và Lịch, đơn ứng tuyển ở các màn khác)' },
+    { keys: [['C']], label: 'Mở menu Tạo (đơn, việc, phỏng vấn)' },
+    { keys: [['Ctrl', 'K']], label: 'Tìm hoặc chạy lệnh' },
     { keys: [['/']], label: 'Tìm kiếm trong màn hiện tại' },
     { keys: [['Esc']], label: 'Đóng hộp thoại, bỏ chọn các dòng' },
   ] },
   { title: 'Chuyển màn', rows: [
-    { keys: [['G', 'H']], label: 'Tổng quan' },
+    { keys: [['G', 'H']], label: 'Hôm nay' },
     { keys: [['G', 'T']], label: 'Công việc' },
     { keys: [['G', 'L']], label: 'Lịch công việc' },
     { keys: [['G', 'D']], label: 'Đơn ứng tuyển' },

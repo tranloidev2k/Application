@@ -27,8 +27,9 @@ function keyBelongsToControl(target: EventTarget | null) {
 
 /**
  * The app-wide keyboard layer, mounted once in AppShell: '?' opens the sheet of shortcuts, 'G' then H/T/L/D changes
- * page, C creates, / searches, J/K walk the rows of a list or board, X and Esc drive the row selection. Page-specific
- * meanings come from shortcutRegistry. Nothing fires while a dialog is open, while typing, or with Ctrl/Cmd/Alt held,
+ * page, / searches, J/K walk the rows of a list or board, X and Esc drive the row selection. Page-specific
+ * meanings come from shortcutRegistry. C (the 'Tạo' menu) and Ctrl/Cmd+K (the command menu) live with
+ * their own components. Nothing fires while a dialog is open, while typing, or with Ctrl/Cmd/Alt held,
  * so browser and screen-reader shortcuts are left alone.
  */
 export function KeyboardShortcuts() {
@@ -75,9 +76,6 @@ export function KeyboardShortcuts() {
             setPendingGo(true)
             window.clearTimeout(goTimerRef.current)
             goTimerRef.current = window.setTimeout(endGo, SEQUENCE_MS)
-            return true
-          case 'c':
-            if (!runShortcut('create')) navigate('/applications/new')
             return true
           case '/': return runShortcut('search') || focusPageSearch()
           case 'j': return moveNavFocus(1)

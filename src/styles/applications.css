@@ -9,6 +9,8 @@
 .sort-control select { color: var(--color-text); font-weight: 500; }
 
 /* -- Status tabs: chips with counts; the pressed status chip takes its status tone -- */
+.quick-filters { margin-bottom: var(--space-100); display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-050); }
+.quick-filter { min-height: 32px; padding: 0 var(--space-050) 0 var(--space-100); gap: var(--space-050); }
 .status-tabs { margin-bottom: var(--space-150); display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-050); }
 .status-tabs-divider { width: 1px; height: 20px; margin: 0 1px; background: var(--color-border-strong); }
 .status-tab { min-height: 32px; padding: 0 var(--space-050) 0 var(--space-100); gap: var(--space-050); }
@@ -163,12 +165,22 @@
   .application-table { grid-template-columns: 1fr; }
   .filter-bar .select-prefix { display: none; }
   /* Status chips stay on one row and scroll sideways instead of stacking four rows above the list. */
-  .status-tabs { margin-inline: calc(-1 * var(--space-200)); padding: 0 var(--space-200) 2px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-  .status-tabs::-webkit-scrollbar { display: none; }
-  .status-tabs > * { flex: none; }
+  .status-tabs, .quick-filters { margin-inline: calc(-1 * var(--space-200)); padding: 0 var(--space-200) 2px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .status-tabs::-webkit-scrollbar, .quick-filters::-webkit-scrollbar { display: none; }
+  .status-tabs > *, .quick-filters > * { flex: none; }
   .table-row:nth-child(even) { border-right: 0; }
   .pagination > span:not(:only-child) { display: none; }
   .pagination { justify-content: center; }
   .onboarding-steps { grid-template-columns: 1fr; gap: var(--space-200); }
 }
+
+/* -- Side peek: one application at a glance, over the list or the board -- */
+.application-peek { width: min(440px, 100%); }
+.peek-head { min-width: 0; display: flex; align-items: flex-start; gap: var(--space-150); }
+.peek-head .monogram { flex: none; }
+.peek-head-copy { min-width: 0; }
+.peek-title { margin: 0; color: var(--color-text); font-size: var(--font-size-400); font-weight: 600; line-height: var(--line-height-400); overflow-wrap: anywhere; }
+.peek-company { margin: 2px 0 0; color: var(--color-text-subtle); font-size: var(--font-size-200); }
+.peek-body { display: grid; gap: var(--space-200); }
+.peek-actions { display: flex; flex-wrap: wrap; gap: var(--space-100); }
 }

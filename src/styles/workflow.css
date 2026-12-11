@@ -210,13 +210,10 @@ textarea.inline-edit-input { height: auto; padding: var(--space-100); line-heigh
 .inline-edit-input[aria-invalid="true"] { border-color: var(--color-danger); box-shadow: 0 0 0 3px var(--color-danger-soft); }
 .inline-edit-hint { color: var(--color-text-subtle); font-size: var(--font-size-100); }
 .inline-edit-error { display: flex; align-items: center; gap: var(--space-050); color: var(--color-danger); font-size: var(--font-size-100); font-style: normal; }
-.info-item dd .inline-edit-field { margin-top: 2px; }
-
-.contact-fields { margin: var(--space-150) 0 0; display: grid; gap: var(--space-100); }
-.contact-fields dt { color: var(--color-text-subtle); font-size: var(--font-size-100); font-weight: 500; }
-.contact-fields dd { min-width: 0; margin: 2px 0 0; }
-.contact-card a.contact-mail { margin-top: var(--space-150); }
-.quick-note h3 { margin-bottom: var(--space-100); }
+.details-row dd .inline-edit-field { padding: var(--space-050) 0; }
+.details-row dd a.details-mail { margin-left: var(--space-050); font-size: var(--font-size-100); }
+.details-more button { min-height: 28px; padding: 0 var(--space-100); display: inline-flex; align-items: center; gap: var(--space-050); border: 1px dashed var(--color-border-strong); border-radius: var(--r-md); background: transparent; color: var(--color-text-muted); font: inherit; font-size: var(--font-size-100); font-weight: 500; cursor: pointer; }
+.details-more button:hover { border-style: solid; color: var(--color-text); }
 
 /* -- Calendar: 'Lịch trình', the week as a list of days (the default on phones) -- */
 .agenda { flex: 1; min-height: 0; overflow-y: auto; padding: var(--space-100) var(--space-200) var(--space-300); }

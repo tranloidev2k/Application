@@ -134,7 +134,6 @@
 .tasks-empty .btn-secondary.btn-sm { display: inline-flex; align-items: center; gap: var(--space-050); }
 
 /* -- 'Thêm việc' floats at the bottom on phones -- */
-.tasks-fab { display: none; }
 
 /* -- Loading: the same boxes as the 'Hôm nay' card and the agenda rows, so the list lands without a jump. -- */
 .tasks-skeleton .today-summary .sk-date { width: 150px; height: 12px; }
@@ -167,7 +166,6 @@
 }
 
 @media (max-width: 580px) {
-  .tasks-page .page-header .tasks-add { display: none; }
   .tasks-page .page-header { margin-bottom: var(--space-200); }
   .tasks-toolbar { grid-template-columns: 1fr; }
   .tasks-toolbar .sk-tabs { width: 100%; }
@@ -197,12 +195,5 @@
   .task-list-actions { display: flex; position: static; align-self: center; margin-right: var(--space-050); transform: none; }
   .task-list-actions .btn-secondary.btn-sm { display: none; }
   .task-list-heading { padding-left: var(--space-200); padding-right: var(--space-100); }
-  .tasks-fab {
-    position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: var(--z-popover);
-    width: 56px; height: 56px; min-height: 0; padding: 0; display: grid; place-items: center; border-radius: 50%;
-    box-shadow: var(--shadow-lg); transition: bottom .2s ease;
-  }
-  /* Steps up over a toast instead of hiding under it. */
-  body:has(.toast) .tasks-fab { bottom: calc(96px + env(safe-area-inset-bottom)); }
 }
 }
