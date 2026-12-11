@@ -164,7 +164,7 @@ a.text-button:hover { text-decoration: underline; text-underline-offset: 3px; }
 .toast-action:hover, .toast-close:hover { background: rgba(255, 255, 255, .12); color: var(--on-ink); }
 .toast :focus-visible { outline-color: var(--accent-on-ink); }
 .toast.success > svg { color: var(--success-on-ink); }
-.toast.error { padding-left: 12px; border-color: var(--line); border-left: 3px solid var(--danger); background: var(--surface); color: var(--text); }
+.toast.error { border-color: color-mix(in srgb, var(--danger) 45%, var(--line)); background: var(--surface); color: var(--text); }
 .toast.error > svg { color: var(--danger); }
 .toast.error .toast-action { color: var(--accent); }
 .toast.error .toast-close { color: var(--text-subtle); }

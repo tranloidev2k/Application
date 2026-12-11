@@ -100,7 +100,7 @@
 .calendar-deadline {
   min-width: 0; height: 24px; flex: none; padding: 0 7px;
   display: flex; align-items: center; gap: 5px;
-  border: 0; border-radius: 5px; box-shadow: inset 2px 0 0 var(--kind-line);
+  border: 0; border-radius: 5px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--kind-line) 40%, transparent);
   background: var(--kind-bg); color: var(--kind-fg);
   font-size: 12px; font-weight: 600; line-height: 16px; text-align: left; cursor: pointer;
 }
@@ -249,14 +249,17 @@
 @media (max-width: 850px) {
   .calendar-page { padding: 10px; }
   .calendar-shell { min-height: calc(100vh - 92px); overflow-x: auto; }
-  .calendar-toolbar { min-width: 800px; }
+  /* The grid scrolls sideways; the toolbar stays the width of the screen and pinned, so its actions stay reachable. */
+  .calendar-toolbar { position: sticky; left: 0; z-index: 3; min-width: 0; background: var(--surface); }
   /* The day is 1536px tall: scroll it inside the shell, so the grid still opens at the useful hours. */
   .week-scroll { min-height: 520px; max-height: max(520px, calc(100dvh - 240px)); }
 }
 @media (max-width: 580px) {
   .calendar-page { padding: 6px; }
   .calendar-shell { border-radius: 13px; }
-  .calendar-navigation h1 { min-width: 180px; font-size: 18px; }
+  .calendar-navigation { flex: 1 1 100%; min-width: 0; gap: 4px; }
+  .calendar-navigation .today-button { padding: 0 13px; }
+  .calendar-navigation h1 { min-width: 0; margin-left: 4px; overflow: hidden; font-size: 17px; text-overflow: ellipsis; }
   .calendar-toolbar-actions > .primary { padding: 0 13px; }
   .calendar-legend { display: none; }
 }

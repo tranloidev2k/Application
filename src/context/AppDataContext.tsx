@@ -111,7 +111,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       }).catch(error => {
         console.error('Supabase sync failed', error)
         setSyncState('offline')
-        toast('Không thể đồng bộ database — đã giữ bản sao trên thiết bị', { tone: 'error' })
+        toast('Không thể đồng bộ database, đã giữ bản sao trên thiết bị', { tone: 'error' })
       })
     }, 350)
     return () => window.clearTimeout(timer)

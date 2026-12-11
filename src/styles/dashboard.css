@@ -8,7 +8,7 @@
 
 /* -- Greeting (replaces the page title) -- */
 .dashboard-greeting { padding-bottom: 4px; }
-.dashboard-date { margin: 0 0 6px; color: var(--text-subtle); font-size: var(--fs-sm); font-weight: 500; }
+.dashboard-greeting .dashboard-date { color: var(--text); font-weight: 500; }
 .dashboard-greeting h1 { margin: 0 0 6px; font-size: var(--fs-2xl); line-height: 1.2; letter-spacing: -.6px; }
 .dashboard-summary { margin: 0; color: var(--text-muted); font-size: 15px; line-height: 1.5; }
 
@@ -308,6 +308,10 @@ a.pipeline-step-body:hover { background: var(--surface-subtle); }
 /* -- Small screens: the pipeline becomes a vertical list of rows -- */
 @media (max-width: 620px) {
   .dashboard-page { gap: 16px; }
+  .kpi-tile { min-height: 0; padding: 12px 14px; grid-template-columns: minmax(0, 1fr); }
+  .kpi-icon, .kpi-chevron { display: none; }
+  .kpi-value-row { flex-wrap: wrap; row-gap: 0; }
+  .kpi-hint { flex-basis: 100%; }
   .pipeline-steps { grid-template-columns: 1fr; }
   .pipeline-step + .pipeline-step { border-top: 1px solid var(--line); border-left: 0; }
   .pipeline-arrow { display: none; }

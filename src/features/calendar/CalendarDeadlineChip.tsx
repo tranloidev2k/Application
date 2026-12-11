@@ -17,7 +17,7 @@ export function CalendarDeadlineChip({ deadline, overdue, onOpen }: {
     className={`calendar-deadline ${overdue ? 'overdue' : ''}`}
     draggable={false}
     aria-label={deadlineAriaLabel(deadline, overdue)}
-    title={`${label} — ${deadline.application.jobTitle}${overdue ? ' (đã quá hạn)' : ''}`}
+    title={`${label} · ${deadline.application.jobTitle}${overdue ? ' (đã quá hạn)' : ''}`}
     onPointerDown={pointer => pointer.stopPropagation()}
     onDragStart={drag => drag.preventDefault()}
     onClick={click => { click.stopPropagation(); onOpen(deadline, anchorOf(click), click.currentTarget) }}

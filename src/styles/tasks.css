@@ -32,7 +32,7 @@
 
 /* -- Rows -- */
 .task-list { margin: 0; padding: 0; list-style: none; }
-.task-list-row { position: relative; min-height: 60px; display: flex; align-items: center; border-bottom: 1px solid var(--line); box-shadow: inset 3px 0 0 var(--kind-line); transition: opacity .3s ease; }
+.task-list-row { position: relative; min-height: 60px; display: flex; align-items: center; border-bottom: 1px solid var(--line); transition: opacity .3s ease; }
 .task-list-row:last-child { border-bottom: 0; }
 .task-list-row.leaving { opacity: .55; }
 .task-list-lead { width: 48px; height: 60px; flex: none; display: grid; place-items: center; color: var(--kind-line); }

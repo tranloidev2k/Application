@@ -166,7 +166,7 @@
 }
 
 @media (max-width: 580px) {
-  .detail-hero { grid-template-columns: 1fr; align-items: start; }
+  .detail-hero { grid-template-columns: minmax(0, 1fr); align-items: start; }
   .detail-hero h1 { font-size: 23px; }
   .detail-actions { grid-column: 1; width: 100%; justify-content: stretch; }
   .detail-actions .primary { flex: 1 1 100%; }

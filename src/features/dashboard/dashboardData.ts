@@ -136,7 +136,7 @@ export function buildNextActions(data: DashboardData, now: Date): NextAction[] {
   if (expiring?.deadlineAt) {
     const days = calendarDayDiff(expiring.deadlineAt.slice(0, 10), now)
     actions.push({
-      id: `deadline-${expiring.id}`, kind: 'deadline', eyebrow: `${days === 0 ? 'Hạn nộp hôm nay' : `Hạn nộp còn ${days} ngày`} — ứng tuyển ngay`,
+      id: `deadline-${expiring.id}`, kind: 'deadline', eyebrow: `${days === 0 ? 'Hạn nộp hôm nay' : `Hạn nộp còn ${days} ngày`} · ứng tuyển ngay`,
       title: expiring.jobTitle, meta: expiring.companyName, href: `/applications/${expiring.id}`,
     })
   }
@@ -147,7 +147,7 @@ export function buildNextActions(data: DashboardData, now: Date): NextAction[] {
   if (stale) {
     const days = Math.floor((now.getTime() - new Date(stale.updatedAt).getTime()) / DAY_MS)
     actions.push({
-      id: `followup-${stale.id}`, kind: 'followup', eyebrow: `Chưa có phản hồi ${days} ngày — gửi follow-up`,
+      id: `followup-${stale.id}`, kind: 'followup', eyebrow: `Chưa có phản hồi ${days} ngày · gửi follow-up`,
       title: stale.jobTitle, meta: stale.companyName, href: `/applications/${stale.id}`,
       action: stale.contactEmail ? { label: 'Gửi email', href: `mailto:${stale.contactEmail}`, external: false } : undefined,
     })
@@ -166,7 +166,7 @@ export function summarySentence(data: DashboardData) {
     data.expiringSaved.length && `${data.expiringSaved.length} hạn nộp hồ sơ`,
   ].filter(Boolean) as string[]
   const parts = [...(data.overdueCount ? [`${data.overdueCount} việc quá hạn`] : []), ...upcoming]
-  if (!parts.length) return 'Không có gì gấp — thêm một đơn mới để giữ nhịp.'
+  if (!parts.length) return 'Không có gì gấp. Thêm một đơn mới để giữ nhịp.'
   return `Bạn có ${joinVi(parts)}${upcoming.length ? ' trong 7 ngày tới' : ''}.`
 }
 

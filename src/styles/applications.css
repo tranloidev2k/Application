@@ -160,6 +160,11 @@
   .filter-bar .select-control { flex: 1 1 30%; min-width: 0; padding-left: 9px; }
   .filter-bar .select-control select { width: 100%; min-width: 0; padding-right: 17px; text-overflow: ellipsis; }
   .application-table { grid-template-columns: 1fr; }
+  .filter-bar .select-prefix { display: none; }
+  /* Status chips stay on one row and scroll sideways instead of stacking four rows above the list. */
+  .status-tabs { margin-inline: -18px; padding: 0 18px 2px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .status-tabs::-webkit-scrollbar { display: none; }
+  .status-tabs > * { flex: none; }
   .table-row:nth-child(even) { border-right: 0; }
   .pagination > span:not(:only-child) { display: none; }
   .pagination { justify-content: center; }
