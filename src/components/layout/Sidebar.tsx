@@ -9,6 +9,7 @@ import { ThemeToggle } from '../theme/ThemeToggle'
 import { ShortcutsButton } from '../shortcuts/ShortcutsButton'
 import { Logo } from './Logo'
 import { NavBadge, NavItem } from './NavItem'
+import { PinnedViews } from '../../features/applications/list/PinnedViews'
 
 export function Sidebar({ route, open, close, collapsed, toggleCollapsed }: { route: Route; open: boolean; close: () => void; collapsed: boolean; toggleCollapsed: () => void }) {
   const { applications, ready } = useAppData()
@@ -44,6 +45,7 @@ export function Sidebar({ route, open, close, collapsed, toggleCollapsed }: { ro
       </div>
       <nav aria-label="Điều hướng chính">
         {items.map(item => <NavItem key={item.href} {...item} collapsed={collapsed} onNavigate={close} />)}
+        <PinnedViews collapsed={collapsed} onNavigate={close} />
       </nav>
       <div className="sidebar-grow" />
       <ShortcutsButton collapsed={collapsed} />

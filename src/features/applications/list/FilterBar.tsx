@@ -1,17 +1,16 @@
 'use client'
 
+import { ReactNode } from 'react'
 import { ChevronDown, Search } from 'lucide-react'
-import { SORT_OPTIONS, SortKey } from './applicationsQuery'
 
-/** Search, source and sort. Status filtering lives in StatusTabs. */
-export function FilterBar({ query, onQuery, source, sources, onSource, sort, onSort }: {
+/** Search and source, then the page's view controls ('View', 'Hiển thị'). Status filtering lives in StatusTabs. */
+export function FilterBar({ query, onQuery, source, sources, onSource, children }: {
   query: string
   onQuery: (value: string) => void
   source: string
   sources: string[]
   onSource: (value: string) => void
-  sort: SortKey
-  onSort: (value: SortKey) => void
+  children?: ReactNode
 }) {
   return <div className="filter-bar">
     <label className="search-box">
@@ -25,12 +24,6 @@ export function FilterBar({ query, onQuery, source, sources, onSource, sort, onS
       </select>
       <ChevronDown size={15} aria-hidden="true" />
     </label>
-    <label className="select-control sort-control">
-      <span className="select-prefix" aria-hidden="true">Sắp xếp:</span>
-      <select aria-label="Sắp xếp" value={sort} onChange={event => onSort(event.target.value as SortKey)}>
-        {SORT_OPTIONS.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
-      </select>
-      <ChevronDown size={15} aria-hidden="true" />
-    </label>
+    {children}
   </div>
 }

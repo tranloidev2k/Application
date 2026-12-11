@@ -5,9 +5,9 @@ const URGENT_DAYS = 3
 
 /**
  * 'Mốc thời gian' (spec F03: applied date, deadline, last update). A saved application leads with its deadline,
- * red only within URGENT_DAYS; any other status leads with its applied date. The last update is always shown.
+ * red only within URGENT_DAYS; any other status leads with its applied date. Then the last update, unless hidden.
  */
-export function TimelineCell({ app, now }: { app: Application; now: Date }) {
+export function TimelineCell({ app, now, showUpdated = true }: { app: Application; now: Date; showUpdated?: boolean }) {
   const deadline = app.deadlineAt?.slice(0, 10)
   const applied = app.appliedAt?.slice(0, 10)
   let main = null
@@ -25,6 +25,6 @@ export function TimelineCell({ app, now }: { app: Application; now: Date }) {
   }
   return <>
     {main}
-    <span className="timeline-updated">Cập nhật {formatAgo(app.updatedAt, now)}</span>
+    {showUpdated && <span className="timeline-updated">Cập nhật {formatAgo(app.updatedAt, now)}</span>}
   </>
 }

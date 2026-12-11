@@ -10,6 +10,8 @@ import { isInteractiveTarget } from '../../../utils/interactive'
 import { getNextAction } from '../../../utils/nextAction'
 import { NextActionSummary } from '../NextActionSummary'
 import { DeadlineChip } from './DeadlineChip'
+import { useDisplayFields } from '../list/displayFields'
+import { NAV_FOCUS, NAV_ITEM, NAV_KEY } from '../../../components/shortcuts/navigation'
 
 /** The DOM id of a board card's title link, so focus can follow a card that moved to another column. */
 export const boardCardLinkId = (id: string) => `board-card-${id}`
@@ -32,6 +34,7 @@ export function BoardCard({ app, now, dragging, navigate, onDragStart, onDragEnd
   const href = `/applications/${app.id}`
   const linkId = boardCardLinkId(app.id)
   const next = getNextAction(app, now)
+  const fields = useDisplayFields()
 
   const onCardDragStart = (event: DragEvent<HTMLElement>) => {
     didDragRef.current = true
@@ -56,17 +59,18 @@ export function BoardCard({ app, now, dragging, navigate, onDragStart, onDragEnd
     onDragStart={onCardDragStart}
     onDragEnd={onCardDragEnd}
     onClick={onCardClick}
+    {...{ [NAV_ITEM]: '', [NAV_KEY]: app.id }}
   >
     <div className="board-card-head">
-      <Link id={linkId} className="board-card-title" href={href} draggable={false}>{app.jobTitle}</Link>
+      <Link id={linkId} className="board-card-title" href={href} draggable={false} {...{ [NAV_FOCUS]: '' }}>{app.jobTitle}</Link>
       <StatusLozenge variant="icon" status={app.status} contextLabel={app.jobTitle} onChange={status => onMenuMove(app, status)} />
     </div>
     <div className="board-card-company">
       <Monogram name={app.companyName} />
-      <span>{[app.companyName, app.location].filter(Boolean).join(' · ')}</span>
+      <span>{[app.companyName, fields.location && app.location].filter(Boolean).join(' · ')}</span>
     </div>
-    {next && <NextActionSummary next={next} now={now} />}
-    {app.status === 'SAVED' && app.deadlineAt && <DeadlineChip deadline={app.deadlineAt} now={now} />}
-    <span className="board-card-updated">Cập nhật {formatAgo(app.updatedAt, now)}</span>
+    {fields.next && next && <NextActionSummary next={next} now={now} />}
+    {fields.timeline && app.status === 'SAVED' && app.deadlineAt && <DeadlineChip deadline={app.deadlineAt} now={now} />}
+    {fields.updated && <span className="board-card-updated">Cập nhật {formatAgo(app.updatedAt, now)}</span>}
   </article>
 }

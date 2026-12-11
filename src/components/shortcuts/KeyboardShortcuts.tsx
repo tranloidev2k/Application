@@ -20,7 +20,7 @@ const SEQUENCE_MS = 1500
 /** Typing in a field, or working inside an open menu: single-letter keys belong to that control. */
 function keyBelongsToControl(target: EventTarget | null) {
   if (!(target instanceof HTMLElement)) return false
-  if (target.isContentEditable || target.closest('[role="menu"], [role="listbox"]')) return true
+  if (target.isContentEditable || target.closest('[role="menu"], [role="listbox"], [role="dialog"]')) return true
   if (target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement) return true
   return target instanceof HTMLInputElement && !['checkbox', 'radio', 'button', 'submit', 'reset'].includes(target.type)
 }

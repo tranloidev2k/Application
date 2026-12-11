@@ -7,7 +7,7 @@ export type ApplicationsView = 'list' | 'board'
 
 const VIEW_STORAGE_KEY = 'trackly-applications-view'
 
-const parseView = (value: string | null): ApplicationsView | null => value === 'board' || value === 'list' ? value : null
+export const parseView = (value: string | null): ApplicationsView | null => value === 'board' || value === 'list' ? value : null
 
 function readStoredView() {
   try { return parseView(localStorage.getItem(VIEW_STORAGE_KEY)) } catch { return null }

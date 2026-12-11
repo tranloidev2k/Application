@@ -1,4 +1,4 @@
-import { Application, Status, STATUSES } from '../../../types'
+import { Application, Status, STATUS_META, STATUSES } from '../../../types'
 
 /** Spec F03: 20 applications per page by default. */
 export const PAGE_SIZE = 20
@@ -55,4 +55,40 @@ export function countByStatus(apps: Application[]) {
   const counts = Object.fromEntries(STATUSES.map(status => [status, 0])) as Record<Status, number>
   apps.forEach(app => { counts[app.status] += 1 })
   return counts
+}
+
+/** 'Nhóm theo' in the 'Hiển thị' menu (the list only: the board's columns are always the statuses). */
+export type GroupKey = 'none' | 'status' | 'source' | 'month'
+export const GROUP_OPTIONS: { value: GroupKey; label: string }[] = [
+  { value: 'none', label: 'Không nhóm' },
+  { value: 'status', label: 'Trạng thái' },
+  { value: 'source', label: 'Nguồn' },
+  { value: 'month', label: 'Tháng ứng tuyển' },
+]
+export const parseGroup = (value: string | null): GroupKey => GROUP_OPTIONS.some(option => option.value === value) ? value as GroupKey : 'none'
+
+/** The group an application falls in: its heading, plus where that heading sorts (`last` for the empty group). */
+export function groupOf(app: Application, group: GroupKey): { label: string; order: number | string; last?: boolean } {
+  if (group === 'status') return { label: STATUS_META[app.status].label, order: STATUSES.indexOf(app.status) }
+  if (group === 'source') {
+    const source = app.source?.trim()
+    return source ? { label: source, order: source } : { label: 'Chưa rõ nguồn', order: '', last: true }
+  }
+  if (group === 'month') {
+    const month = app.appliedAt?.slice(0, 7)
+    // Newest month first.
+    return month ? { label: `Tháng ${Number(month.slice(5, 7))}/${month.slice(0, 4)}`, order: -Number(month.replace('-', '')) } : { label: 'Chưa ứng tuyển', order: 0, last: true }
+  }
+  return { label: '', order: 0 }
+}
+
+/** Applications ordered by group (keeping the current sort inside each group); unchanged with 'Không nhóm'. */
+export function groupApplications(apps: Application[], group: GroupKey) {
+  if (group === 'none') return apps
+  return apps
+    .map((app, index) => ({ app, index, ...groupOf(app, group) }))
+    .sort((a, b) => Number(!!a.last) - Number(!!b.last)
+      || (typeof a.order === 'number' && typeof b.order === 'number' ? a.order - b.order : String(a.order).localeCompare(String(b.order), 'vi'))
+      || a.index - b.index)
+    .map(entry => entry.app)
 }

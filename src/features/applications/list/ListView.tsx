@@ -19,7 +19,7 @@ export function ListView({ list, now, ...handlers }: { list: ApplicationsQuery; 
     </div>}
     <section className="table-panel">
       {list.pageItems.length ? <>
-        <ApplicationsTable items={list.pageItems} now={now} {...handlers} />
+        <ApplicationsTable items={list.pageItems} now={now} group={list.group} groupCounts={list.groupCounts} {...handlers} />
         <Pagination page={list.page} totalPages={list.totalPages} pageSize={PAGE_SIZE} total={list.filtered.length} onPage={list.setPage} />
       </> : <FilteredEmpty query={list.query} statuses={list.statuses} source={list.source} onClear={list.clear} />}
     </section>
