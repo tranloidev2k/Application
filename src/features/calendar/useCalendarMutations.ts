@@ -3,12 +3,17 @@
 import { useCallback, useEffect, useRef } from 'react'
 import type { ToastFn, ToastOptions, UpdateApplicationFn } from '../../context/AppDataContext'
 import type { usePersonalTasks } from '../../hooks/usePersonalTasks'
-import { EventColor } from '../../types'
+import { EventColor, PersonalTask } from '../../types'
 import { EVENT_COLOR_LABEL, withEventColor } from '../../utils/eventColors'
+import { uid } from '../../utils/id'
+import { completeJobTask, undoCompleteJobTask } from '../../utils/tasks'
 import { CalendarEvent } from './calendarUtils'
 
 type PersonalTasksApi = ReturnType<typeof usePersonalTasks>
 type MoveEventFn = (event: CalendarEvent, target: Date, undoing?: boolean) => void
+type MoveManyFn = (moves: { event: CalendarEvent; target: Date }[], undoing?: boolean) => void
+/** `undo` marks the call as the undo of a tick, carrying the history entry that tick added (application tasks). */
+type SetCompletedFn = (event: CalendarEvent, completed: boolean, undo?: { activityId?: string }) => void
 type RecolorEventFn = (event: CalendarEvent, color: EventColor | undefined, undoing?: boolean) => void
 
 /**
@@ -19,26 +24,47 @@ type RecolorEventFn = (event: CalendarEvent, color: EventColor | undefined, undo
  * holding an older copy never overwrites a newer change.
  */
 export function useCalendarMutations(personalTasks: PersonalTasksApi, updateApplication: UpdateApplicationFn, toast: ToastFn) {
-  const { save, tasks } = personalTasks
+  const { save, addMany, tasks } = personalTasks
   const tasksRef = useRef(tasks)
   useEffect(() => { tasksRef.current = tasks }, [tasks])
 
-  const toggleTask = useCallback((event: CalendarEvent) => {
+  // Ticking off offers 'Hoàn tác', which puts the task back as it was; reopening a task is its own undo and offers none.
+  // Application tasks log TASK_COMPLETED like the detail page and the dashboard, and the undo drops that same entry.
+  const setCompletedRef = useRef<SetCompletedFn | null>(null)
+  const setTaskCompleted = useCallback<SetCompletedFn>((event, completed, undo) => {
+    // A fresh id per tick, so ticking, reopening and ticking again never logs two entries with the same id.
+    const activityId = completed && !undo ? uid() : undo?.activityId
+    const toastOptions: ToastOptions | undefined = completed && !undo ? {
+      actionLabel: 'Hoàn tác',
+      onAction: () => setCompletedRef.current?.(event, false, { activityId }),
+    } : undefined
+    const message = undo ? 'Đã hoàn tác' : completed ? 'Đã hoàn thành công việc' : 'Đã mở lại công việc'
     if (event.personal) {
       const personal = tasksRef.current.find(item => item.id === event.id) ?? event.personal
-      const completedAt = personal.completedAt ? undefined : new Date().toISOString()
-      void save({ ...personal, completedAt, updatedAt: new Date().toISOString() }, completedAt ? 'Đã hoàn thành công việc' : 'Đã mở lại công việc')
+      void save({ ...personal, completedAt: completed ? new Date().toISOString() : undefined, updatedAt: new Date().toISOString() }, message, toastOptions)
       return
     }
-    if (!event.task || !event.application) return
-    const completedAt = event.task.completedAt ? undefined : new Date().toISOString()
-    updateApplication(event.application.id, application => ({
-      ...application,
-      updatedAt: new Date().toISOString(),
-      tasks: application.tasks.map(task => task.id === event.id ? { ...task, completedAt } : task),
-    }))
-    toast(completedAt ? 'Đã hoàn thành công việc' : 'Đã mở lại công việc')
+    const application = event.application
+    if (!application) return
+    updateApplication(application.id, current => {
+      const next = completed && activityId
+        ? completeJobTask(current, event.id, new Date().toISOString(), activityId)
+        : undo && activityId ? undoCompleteJobTask(current, event.id, activityId) : current
+      return {
+        ...next,
+        updatedAt: new Date().toISOString(),
+        tasks: completed ? next.tasks : next.tasks.map(task => task.id === event.id ? { ...task, completedAt: undefined } : task),
+      }
+    })
+    toast(message, toastOptions)
   }, [save, toast, updateApplication])
+  useEffect(() => { setCompletedRef.current = setTaskCompleted }, [setTaskCompleted])
+
+  const toggleTask = useCallback((event: CalendarEvent) => {
+    const personal = event.personal ? tasksRef.current.find(item => item.id === event.id) ?? event.personal : undefined
+    const done = personal ? !!personal.completedAt : !!event.task?.completedAt
+    setTaskCompleted(event, !done)
+  }, [setTaskCompleted])
 
   const moveRef = useRef<MoveEventFn | null>(null)
   const moveEvent = useCallback<MoveEventFn>((event, target, undoing = false) => {
@@ -105,5 +131,46 @@ export function useCalendarMutations(personalTasks: PersonalTasksApi, updateAppl
   }, [save, toast, updateApplication])
   useEffect(() => { recolorRef.current = recolorEvent }, [recolorEvent])
 
-  return { toggleTask, moveEvent, recolorEvent }
+  // Several moves at once ('Dời tất cả sang hôm nay'): one save per application, one request for personal tasks and
+  // one toast whose undo moves every event back to where it was.
+  const moveManyRef = useRef<MoveManyFn | null>(null)
+  const moveEvents = useCallback<MoveManyFn>((moves, undoing = false) => {
+    if (!moves.length) return
+    const message = undoing ? 'Đã hoàn tác chuyển lịch' : `Đã chuyển ${moves.length} việc`
+    const toastOptions: ToastOptions | undefined = undoing ? undefined : {
+      actionLabel: 'Hoàn tác',
+      onAction: () => moveManyRef.current?.(moves.map(({ event }) => ({ event, target: new Date(event.startsAt) })), true),
+    }
+    const shifted = (startsAt: string, endsAt: string | undefined, target: Date, fallbackMinutes: number) => {
+      const duration = endsAt ? new Date(endsAt).getTime() - new Date(startsAt).getTime() : fallbackMinutes * 60000
+      return { startsAt: target.toISOString(), endsAt: new Date(target.getTime() + duration).toISOString() }
+    }
+    const byApplication = new Map<string, Map<string, Date>>()
+    const personal: PersonalTask[] = []
+    for (const { event, target } of moves) {
+      if (event.personal) {
+        const current = tasksRef.current.find(item => item.id === event.id) ?? event.personal
+        personal.push({ ...current, ...shifted(event.startsAt, event.personal.endsAt, target, 45), updatedAt: new Date().toISOString() })
+      } else if (event.application && event.kind === 'task') {
+        const targets = byApplication.get(event.application.id) ?? new Map<string, Date>()
+        targets.set(event.id, target)
+        byApplication.set(event.application.id, targets)
+      }
+    }
+    byApplication.forEach((targets, applicationId) => updateApplication(applicationId, application => ({
+      ...application,
+      updatedAt: new Date().toISOString(),
+      tasks: application.tasks.map(task => {
+        const target = targets.get(task.id)
+        if (!target || !task.dueAt) return task
+        const { startsAt, endsAt } = shifted(task.dueAt, task.endsAt, target, 45)
+        return { ...task, dueAt: startsAt, endsAt }
+      }),
+    })))
+    if (personal.length) void addMany(personal, message, toastOptions)
+    else toast(message, toastOptions)
+  }, [addMany, toast, updateApplication])
+  useEffect(() => { moveManyRef.current = moveEvents }, [moveEvents])
+
+  return { toggleTask, setTaskCompleted, moveEvent, moveEvents, recolorEvent }
 }
