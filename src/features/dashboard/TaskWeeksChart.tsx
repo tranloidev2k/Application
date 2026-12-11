@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { BarChart3, Table2 } from 'lucide-react'
 import { EmptyMini } from '../../components/ui/EmptyMini'
 import type { TaskWeek } from './dashboardData'
+import { buttonClass } from '../../components/ui/Button'
 
 type SeriesKey = 'done' | 'open' | 'overdue'
 
@@ -46,7 +47,7 @@ export function TaskWeeksChart({ weeks }: { weeks: TaskWeek[] }) {
         <h2 id="task-weeks-title">Công việc theo tuần</h2>
         <p>Việc ứng tuyển có hạn và việc cá nhân, tính theo tuần đến hạn · 8 tuần</p>
       </div>
-      {max > 0 && <button type="button" className="text-button" title={showTable ? 'Xem biểu đồ' : 'Xem bảng'} aria-pressed={showTable} onClick={() => setShowTable(value => !value)}>
+      {max > 0 && <button type="button" className={buttonClass('subtle', 'sm')} title={showTable ? 'Xem biểu đồ' : 'Xem bảng'} aria-pressed={showTable} onClick={() => setShowTable(value => !value)}>
         {showTable ? <><BarChart3 size={16} aria-hidden="true" /> Xem biểu đồ</> : <><Table2 size={16} aria-hidden="true" /> Xem bảng</>}
       </button>}
     </div>

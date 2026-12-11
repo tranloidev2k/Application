@@ -4,6 +4,7 @@ import { ArrowRight, CalendarDays, Check, NotebookPen, Plus, Trash2 } from 'luci
 import { formatDateTime, formatFullDateTime, formatTimeAgo } from '../../../utils/date'
 import { EmptyTab } from '../../../components/ui/EmptyTab'
 import type { TimelineEntry } from './timelineEntries'
+import { buttonClass } from '../../../components/ui/Button'
 
 function entryTone(entry: TimelineEntry) {
   if (entry.type === 'STATUS_CHANGED') return 'status'
@@ -23,7 +24,7 @@ function EntryIcon({ entry }: { entry: TimelineEntry }) {
 /** Activity history and notes, newest first. `entries` is computed once by the page, so the tab count always matches. */
 export function Timeline({ entries, now, onAddNote, onDeleteNote }: { entries: TimelineEntry[]; now: Date | null; onAddNote: () => void; onDeleteNote: (noteId: string) => void }) {
   return <div className="tab-content">
-    <div className="tab-toolbar"><h3>Hoạt động gần đây</h3><button type="button" className="secondary compact" onClick={onAddNote}><NotebookPen size={17} /> Thêm ghi chú</button></div>
+    <div className="tab-toolbar"><h3>Hoạt động gần đây</h3><button type="button" className={buttonClass('secondary', 'sm')} onClick={onAddNote}><NotebookPen size={17} /> Thêm ghi chú</button></div>
     {entries.length ? <ol className="timeline">{entries.map(entry => <li className="timeline-item" key={entry.key}>
       <span className={`timeline-icon ${entryTone(entry)}`} aria-hidden="true"><EntryIcon entry={entry} /></span>
       <div className="timeline-copy">

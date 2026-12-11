@@ -6,6 +6,7 @@ import { Application } from '../../../types'
 import type { ToastFn } from '../../../context/AppDataContext'
 import { formatDate } from '../../../utils/date'
 import { ClampText } from '../../../components/ui/ClampText'
+import { buttonClass } from '../../../components/ui/Button'
 
 /** Every fact the user entered. An empty one is a muted 'Thêm' link to the edit form instead of a dash. */
 export function InfoPanel({ application, toast }: { application: Application; toast: ToastFn }) {
@@ -41,7 +42,7 @@ export function InfoPanel({ application, toast }: { application: Application; to
     {application.cvContent && <div className="description cv-content">
       <div className="description-head">
         <h3><FileText size={17} aria-hidden="true" /> Nội dung CV đã sử dụng</h3>
-        <button type="button" className="text-button" onClick={() => void copyCv()}><Copy size={15} aria-hidden="true" /> Sao chép CV</button>
+        <button type="button" className={buttonClass('subtle', 'sm')} onClick={() => void copyCv()}><Copy size={15} aria-hidden="true" /> Sao chép CV</button>
       </div>
       <ClampText text={application.cvContent} className="cv-box" />
     </div>}

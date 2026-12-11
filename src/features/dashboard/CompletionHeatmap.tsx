@@ -4,6 +4,7 @@ import { type CSSProperties, type KeyboardEvent, useEffect, useRef, useState } f
 import { CalendarCheck2, LayoutGrid, Table2 } from 'lucide-react'
 import { EmptyMini } from '../../components/ui/EmptyMini'
 import { completionLevel, type CompletionDay, type CompletionYear } from './dashboardData'
+import { buttonClass } from '../../components/ui/Button'
 
 const WEEKDAYS = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7']
 /** Rows that carry a weekday label, as GitHub labels every other day. */
@@ -85,7 +86,7 @@ export function CompletionHeatmap({ year }: { year: CompletionYear }) {
         <h2 id="completion-heatmap-title">Hoạt động hoàn thành</h2>
         <p>{total} việc hoàn thành trong 12 tháng qua · theo ngày tích xong</p>
       </div>
-      {total > 0 && <button type="button" className="text-button" title={showTable ? 'Xem lưới' : 'Xem bảng'} aria-pressed={showTable} onClick={() => setShowTable(value => !value)}>
+      {total > 0 && <button type="button" className={buttonClass('subtle', 'sm')} title={showTable ? 'Xem lưới' : 'Xem bảng'} aria-pressed={showTable} onClick={() => setShowTable(value => !value)}>
         {showTable ? <><LayoutGrid size={16} aria-hidden="true" /> Xem lưới</> : <><Table2 size={16} aria-hidden="true" /> Xem bảng</>}
       </button>}
     </div>

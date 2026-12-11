@@ -2,7 +2,7 @@
 
 import { useId } from 'react'
 import { Status } from '../../../types'
-import { StatusPicker } from '../../../components/ui/StatusPicker'
+import { StatusLozengeGroup } from '../../../components/ui/StatusLozenge'
 
 /**
  * The status chips with a visible label. The label is a plain element referenced by aria-labelledby, never a <label>:
@@ -12,6 +12,6 @@ export function StatusField({ value, onChange }: { value: Status; onChange: (sta
   const labelId = useId()
   return <div className="field wide status-field">
     <span className="field-label" id={labelId}>Trạng thái</span>
-    <StatusPicker value={value} onChange={onChange} labelledBy={labelId} />
+    <StatusLozengeGroup value={value} onChange={onChange} labelledBy={labelId} />
   </div>
 }

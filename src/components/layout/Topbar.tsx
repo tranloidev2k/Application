@@ -6,6 +6,7 @@ import { useAppData } from '../../context/AppDataContext'
 import type { Route } from '../../utils/routes'
 import { SyncChip } from './SyncChip'
 import { TopbarTitle } from './TopbarTitle'
+import { buttonClass } from '../ui/Button'
 
 /** Contextual topbar: page title on the left, sync status and the app's single "add application" action on the right. */
 export function Topbar({ route, onMenu }: { route: Route; onMenu: () => void }) {
@@ -17,7 +18,7 @@ export function Topbar({ route, onMenu }: { route: Route; onMenu: () => void }) 
     <TopbarTitle route={route} application={application} />
     <div className="topbar-actions">
       <SyncChip syncState={syncState} />
-      {showCta && <Link href="/applications/new" className={`${route.page === 'calendar' || route.page === 'tasks' ? 'secondary' : 'primary'} compact topbar-cta`}>
+      {showCta && <Link href="/applications/new" className={buttonClass(route.page === 'calendar' || route.page === 'tasks' ? 'secondary' : 'primary', 'sm', 'topbar-cta')}>
         <Plus size={18} aria-hidden="true" /> Thêm đơn ứng tuyển
       </Link>}
     </div>

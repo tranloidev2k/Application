@@ -3,7 +3,7 @@
 import { Check } from 'lucide-react'
 import { Status, STATUS_META } from '../../../types'
 import { CLOSED_STATUSES, isClosedStatus, PIPELINE_STAGES } from '../../../utils/status'
-import { StatusMenu } from '../../../components/ui/StatusMenu'
+import { StatusLozenge } from '../../../components/ui/StatusLozenge'
 
 type StageState = 'done' | 'current' | 'upcoming' | 'muted'
 
@@ -38,8 +38,8 @@ export function StageStepper({ status, onSelect, onOtherStatus }: { status: Stat
     </ol>
     <div className="stage-close">
       {closed
-        ? <StatusMenu status={status} statuses={CLOSED_STATUSES} onSelect={onSelect} extraAction={extraAction} />
-        : <StatusMenu variant="button" label="Đóng đơn" status={status} statuses={CLOSED_STATUSES} onSelect={onSelect} extraAction={extraAction} />}
+        ? <StatusLozenge status={status} statuses={CLOSED_STATUSES} onChange={onSelect} extraAction={extraAction} />
+        : <StatusLozenge variant="button" label="Đóng đơn" status={status} statuses={CLOSED_STATUSES} onChange={onSelect} extraAction={extraAction} />}
     </div>
   </div>
 }

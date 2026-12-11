@@ -7,6 +7,7 @@ import { todayKey, toLocalInputValue } from '../../../utils/date'
 import { uid } from '../../../utils/id'
 import { Field } from '../../../components/ui/Field'
 import { Modal } from '../../../components/ui/Modal'
+import { Button, buttonClass } from '../../../components/ui/Button'
 
 const HOUR_MS = 36e5
 const TITLE_SUGGESTIONS = ['Vòng HR', 'Vòng chuyên môn', 'Vòng văn hóa', 'Vòng cuối']
@@ -72,7 +73,7 @@ export function InterviewModal({ application, onClose, onSave }: { application: 
     )
   }
 
-  return <Modal title="Tạo lịch phỏng vấn" description={`${application.jobTitle} · ${application.companyName}`} onClose={onClose} onSubmit={submit} dirty={dirty} footer={<><button type="button" className="secondary" onClick={onClose}>Hủy</button><button type="submit" className="primary" disabled={invalid}>Tạo lịch</button></>}>
+  return <Modal title="Tạo lịch phỏng vấn" description={`${application.jobTitle} · ${application.companyName}`} onClose={onClose} onSubmit={submit} dirty={dirty} footer={<><Button variant="secondary" onClick={onClose}>Hủy</Button><button type="submit" className={buttonClass('primary')} disabled={invalid}>Tạo lịch</button></>}>
     <div className="form-grid two">
       <Field label="Tên buổi phỏng vấn" required wide>
         <input autoFocus list={suggestionsId} maxLength={160} value={title} onChange={event => setTitle(event.target.value)} placeholder="Ví dụ: Vòng chuyên môn" />

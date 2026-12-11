@@ -8,6 +8,7 @@ import { Field } from '../../components/ui/Field'
 import { Modal } from '../../components/ui/Modal'
 import { formatDuration } from './calendarUtils'
 import { EventColorPicker } from './EventColorPicker'
+import { Button, buttonClass } from '../../components/ui/Button'
 
 const timeOf = (value: string) => value ? new Date(value).getTime() : NaN
 
@@ -48,7 +49,7 @@ export function CalendarTaskModal({ initialDate, initialEndDate, editing, onClos
     if (invalid) return
     onSave({ title: title.trim(), note: note.trim() || undefined, startsAt: new Date(dueAt).toISOString(), endsAt: new Date(endsAt).toISOString(), color })
   }
-  return <Modal title={editing ? 'Sửa công việc' : 'Thêm công việc'} onClose={onClose} onSubmit={submit} dirty={dirty} footer={<><button type="button" className="secondary" onClick={onClose}>Hủy</button><button type="submit" className="primary" disabled={invalid}>Lưu công việc</button></>}>
+  return <Modal title={editing ? 'Sửa công việc' : 'Thêm công việc'} onClose={onClose} onSubmit={submit} dirty={dirty} footer={<><Button variant="secondary" onClick={onClose}>Hủy</Button><button type="submit" className={buttonClass('primary')} disabled={invalid}>Lưu công việc</button></>}>
     <div className="form-grid">
       <Field label="Tên công việc" required><input autoFocus value={title} onChange={event => setTitle(event.target.value)} placeholder="Ví dụ: Gửi portfolio cập nhật" /></Field>
       <div className="form-grid two">

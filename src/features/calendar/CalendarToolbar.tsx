@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import { CalendarView } from './calendarUtils'
 import { CalendarLegend } from './CalendarLegend'
+import { Button, buttonClass } from '../../components/ui/Button'
 
 /** Period navigation and title, the colour legend, the Tháng/Tuần switch and 'Thêm việc'. */
 export function CalendarToolbar({ view, title, showingToday, onToday, onStep, onView, onAdd }: {
@@ -16,7 +17,7 @@ export function CalendarToolbar({ view, title, showingToday, onToday, onStep, on
   const unit = view === 'month' ? 'Tháng' : 'Tuần'
   return <div className="calendar-toolbar"><div className="calendar-toolbar-row">
     <div className="calendar-navigation">
-      <button type="button" className={`secondary today-button ${showingToday ? 'is-current' : ''}`} onClick={onToday}>Hôm nay</button>
+      <button type="button" className={buttonClass('secondary', 'md', `today-button ${showingToday ? 'is-current' : ''}`)} onClick={onToday}>Hôm nay</button>
       <button type="button" className="icon-button" onClick={() => onStep(-1)} aria-label={`${unit} trước`} title={`${unit} trước`}><ChevronLeft size={20} /></button>
       <button type="button" className="icon-button" onClick={() => onStep(1)} aria-label={`${unit} sau`} title={`${unit} sau`}><ChevronRight size={20} /></button>
       <h1 aria-live="polite">{title}</h1>
@@ -27,7 +28,7 @@ export function CalendarToolbar({ view, title, showingToday, onToday, onStep, on
         <button type="button" aria-pressed={view === 'month'} onClick={() => onView('month')}>Tháng</button>
         <button type="button" aria-pressed={view === 'week'} onClick={() => onView('week')}>Tuần</button>
       </div>
-      <button type="button" className="primary" onClick={onAdd}><Plus size={18} aria-hidden="true" /> Thêm việc</button>
+      <Button variant="primary" onClick={onAdd}><Plus size={18} aria-hidden="true" /> Thêm việc</Button>
     </div>
   </div></div>
 }

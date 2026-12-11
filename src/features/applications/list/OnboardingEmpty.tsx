@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { Bookmark, BriefcaseBusiness, CalendarClock, Plus, RefreshCw } from 'lucide-react'
+import { buttonClass } from '../../../components/ui/Button'
 
 const STEPS = [
   { icon: Bookmark, label: 'Lưu tin tuyển dụng bạn quan tâm' },
@@ -15,7 +16,7 @@ export function OnboardingEmpty() {
     <span aria-hidden="true"><BriefcaseBusiness size={24} /></span>
     <h2 id="applications-onboarding-title">Bắt đầu theo dõi hành trình ứng tuyển</h2>
     <p>Gom mọi cơ hội về một nơi để luôn biết đơn nào đang ở bước nào và việc gì cần làm tiếp.</p>
-    <Link className="primary" href="/applications/new"><Plus size={18} aria-hidden="true" /> Thêm đơn đầu tiên</Link>
+    <Link className={buttonClass('primary')} href="/applications/new"><Plus size={18} aria-hidden="true" /> Thêm đơn đầu tiên</Link>
     <ol className="onboarding-steps">
       {STEPS.map(step => <li key={step.label}>
         <span className="onboarding-step-icon" aria-hidden="true"><step.icon size={18} /></span>

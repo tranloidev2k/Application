@@ -5,10 +5,11 @@ import { Interview } from '../../../types'
 import { formatDateTime, formatTime } from '../../../utils/date'
 import { EmptyTab } from '../../../components/ui/EmptyTab'
 import { INTERVIEW_FORMAT_ICONS, InterviewPlace } from './InterviewPlace'
+import { buttonClass } from '../../../components/ui/Button'
 
 export function Interviews({ interviews, onAdd, onCancel }: { interviews: Interview[]; onAdd: () => void; onCancel: (interview: Interview) => void }) {
   return <div className="tab-content">
-    <div className="tab-toolbar"><h3>Các buổi phỏng vấn</h3><button type="button" className="secondary compact" onClick={onAdd}><Plus size={17} /> Tạo lịch</button></div>
+    <div className="tab-toolbar"><h3>Các buổi phỏng vấn</h3><button type="button" className={buttonClass('secondary', 'sm')} onClick={onAdd}><Plus size={17} /> Tạo lịch</button></div>
     {interviews.length ? <ul className="interview-list">{interviews.map(item => {
       const Icon = INTERVIEW_FORMAT_ICONS[item.format] ?? Video
       return <li className={`interview-card ${item.cancelledAt ? 'cancelled' : ''}`} key={item.id}>

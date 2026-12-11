@@ -11,10 +11,11 @@ import { eventColorClass, eventColorLabel } from '../../utils/eventColors'
 import { isHttpUrl } from '../../utils/url'
 import { NoteText } from '../../components/ui/NoteText'
 import { SidePanel } from '../../components/ui/SidePanel'
-import { StatusBadge } from '../../components/ui/StatusBadge'
+import { StatusLozenge } from '../../components/ui/StatusLozenge'
 import { calendarEventEnd, CalendarEvent, formatDuration } from './calendarUtils'
 import { EventColorPicker } from './EventColorPicker'
 import { InterviewRows } from './InterviewRows'
+import { Button, buttonClass } from '../../components/ui/Button'
 
 const KIND_LABEL = { interview: 'Phỏng vấn', personal: 'Việc cá nhân', task: 'Công việc' } as const
 
@@ -56,17 +57,17 @@ export function EventDetailPanel({ event, onClose, onToggle, onCopy, onReschedul
 
   let main: ReactNode = null
   if (event.kind !== 'interview') {
-    main = <button type="button" className={completed ? 'secondary' : 'primary'} onClick={onToggle}>
+    main = <button type="button" className={buttonClass(completed ? 'secondary' : 'primary')} onClick={onToggle}>
       {completed ? <RotateCcw size={16} aria-hidden="true" /> : <Check size={16} aria-hidden="true" />}
       {completed ? 'Mở lại' : 'Đánh dấu hoàn thành'}
     </button>
   } else if (place && isHttpUrl(place)) {
-    main = <a className="primary" href={place} target="_blank" rel="noopener noreferrer">
+    main = <a className={buttonClass('primary')} href={place} target="_blank" rel="noopener noreferrer">
       <Video size={16} aria-hidden="true" /> Tham gia cuộc họp<span className="sr-only"> (mở trong tab mới)</span>
     </a>
   } else if (place) {
     const what = event.interview?.format === 'phone' ? 'số điện thoại' : 'địa chỉ'
-    main = <button type="button" className="secondary" onClick={() => onCopy(place, what)}><Copy size={16} aria-hidden="true" /> Sao chép {what}</button>
+    main = <Button variant="secondary" onClick={() => onCopy(place, what)}><Copy size={16} aria-hidden="true" /> Sao chép {what}</Button>
   }
 
   const header = <div className="event-detail-heading">
@@ -80,13 +81,13 @@ export function EventDetailPanel({ event, onClose, onToggle, onCopy, onReschedul
   const footer = <div className="event-detail-actions">
     {main && <div className="event-detail-main">{main}</div>}
     <div className="event-detail-row">
-      <button type="button" className="secondary" onClick={onReschedule}><CalendarClock size={16} aria-hidden="true" /> Đổi giờ</button>
-      <button type="button" className="secondary" onClick={onDuplicate}><Copy size={16} aria-hidden="true" /> Nhân bản</button>
+      <Button variant="secondary" onClick={onReschedule}><CalendarClock size={16} aria-hidden="true" /> Đổi giờ</Button>
+      <Button variant="secondary" onClick={onDuplicate}><Copy size={16} aria-hidden="true" /> Nhân bản</Button>
       {event.personal && <>
-        <button type="button" className="secondary" onClick={onEdit}><Pencil size={16} aria-hidden="true" /> Sửa</button>
-        <button type="button" className="secondary danger-hover" onClick={onDelete}><Trash2 size={16} aria-hidden="true" /> Xóa</button>
+        <Button variant="secondary" onClick={onEdit}><Pencil size={16} aria-hidden="true" /> Sửa</Button>
+        <button type="button" className={buttonClass('secondary', 'md', 'danger-hover')} onClick={onDelete}><Trash2 size={16} aria-hidden="true" /> Xóa</button>
       </>}
-      {!event.personal && event.application && <button type="button" className="secondary" onClick={onOpenDetail}>Mở trang chi tiết <ArrowRight size={16} aria-hidden="true" /></button>}
+      {!event.personal && event.application && <Button variant="secondary" onClick={onOpenDetail}>Mở trang chi tiết <ArrowRight size={16} aria-hidden="true" /></Button>}
     </div>
   </div>
 
@@ -100,7 +101,7 @@ export function EventDetailPanel({ event, onClose, onToggle, onCopy, onReschedul
       {event.interview && <InterviewRows interview={event.interview} />}
       {event.application && <>
         <p><BriefcaseBusiness size={17} aria-hidden="true" /><span><small>Ứng tuyển</small><strong>{event.application.jobTitle}</strong><em>{event.application.companyName}</em></span></p>
-        <p><Sparkles size={17} aria-hidden="true" /><span><small>Trạng thái</small><StatusBadge status={event.application.status} /></span></p>
+        <p><Sparkles size={17} aria-hidden="true" /><span><small>Trạng thái</small><StatusLozenge status={event.application.status} /></span></p>
       </>}
       <div className="calendar-context-color">
         <Palette size={17} aria-hidden="true" />

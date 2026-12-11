@@ -17,6 +17,7 @@ import { listedDay, noteExcerpt, queryTaskItems, rowTime, SORT_OPTIONS, splitTit
 import { TasksListSkeleton } from './TasksSkeleton'
 import { TodaySummary } from './TodaySummary'
 import { useTaskListQuery } from './useTaskListQuery'
+import { buttonClass } from '../../components/ui/Button'
 
 /** How long a task ticked off in 'Cần làm' stays in place (struck through) before it leaves, so the tick can be seen and undone. */
 const LEAVE_DELAY_MS = 1600
@@ -139,7 +140,7 @@ export function TasksPage({ applications, ready, navigate, updateApplication, to
     <PageHeader
       title="Danh sách công việc"
       subtitle={subtitle}
-      action={<button type="button" className="primary tasks-add" onClick={addTask}><Plus size={18} aria-hidden="true" /> Thêm việc</button>}
+      action={<button type="button" className={buttonClass('primary', 'md', 'tasks-add')} onClick={addTask}><Plus size={18} aria-hidden="true" /> Thêm việc</button>}
     />
     <div className="tasks-toolbar">
       <div className="segmented tasks-tabs" role="tablist" aria-label="Xem công việc">
@@ -186,7 +187,7 @@ export function TasksPage({ applications, ready, navigate, updateApplication, to
           ? <ul className="task-list">
             {pinned > 0 && <li className="task-list-heading overdue">
               <span>Quá hạn <span className="count-pill">{pinned}</span></span>
-              {movableOverdue.length > 0 && <button type="button" className="text-button" onClick={moveOverdueToToday}>
+              {movableOverdue.length > 0 && <button type="button" className={buttonClass('subtle', 'sm')} onClick={moveOverdueToToday}>
                 <CalendarClock size={15} aria-hidden="true" /> Dời {movableOverdue.length > 1 ? 'tất cả ' : ''}sang hôm nay
               </button>}
             </li>}
@@ -218,12 +219,12 @@ export function TasksPage({ applications, ready, navigate, updateApplication, to
             <ListTodo aria-hidden="true" />
             <p>{emptyText}</p>
             {(list.filtersActive
-              ? <button type="button" className="secondary compact" onClick={list.clear}><X size={15} aria-hidden="true" /> Xóa bộ lọc</button>
-              : list.tab !== 'done' && <button type="button" className="secondary compact" onClick={addTask}><Plus size={15} aria-hidden="true" /> Thêm việc</button>)}
+              ? <button type="button" className={buttonClass('secondary', 'sm')} onClick={list.clear}><X size={15} aria-hidden="true" /> Xóa bộ lọc</button>
+              : list.tab !== 'done' && <button type="button" className={buttonClass('secondary', 'sm')} onClick={addTask}><Plus size={15} aria-hidden="true" /> Thêm việc</button>)}
           </div>}
       </section>
     </>}
-    <button type="button" className="primary tasks-fab" aria-label="Thêm việc" onClick={addTask}><Plus size={22} aria-hidden="true" /></button>
+    <button type="button" className={buttonClass('primary', 'md', 'tasks-fab')} aria-label="Thêm việc" onClick={addTask}><Plus size={22} aria-hidden="true" /></button>
     {overlays}
     {statusModal}
   </div>
@@ -287,9 +288,9 @@ function TaskListRow({ item, now, tab, day, dayStart, rowRef, onOpen, onToggle, 
       </span>
     </div>
     {(canMove || joinUrl || onApplied || item.event || item.deadline) && <div className="task-list-actions">
-      {joinUrl && !item.past && <a className="secondary compact" href={joinUrl} target="_blank" rel="noopener noreferrer"><Video size={15} aria-hidden="true" /> Tham gia</a>}
-      {canMove && <button type="button" className="secondary compact" onClick={onTomorrow}><CalendarClock size={15} aria-hidden="true" /> Dời sang mai</button>}
-      {onApplied && <button type="button" className="secondary compact" onClick={onApplied}><Send size={15} aria-hidden="true" /> Đã nộp</button>}
+      {joinUrl && !item.past && <a className={buttonClass('secondary', 'sm')} href={joinUrl} target="_blank" rel="noopener noreferrer"><Video size={15} aria-hidden="true" /> Tham gia</a>}
+      {canMove && <button type="button" className={buttonClass('secondary', 'sm')} onClick={onTomorrow}><CalendarClock size={15} aria-hidden="true" /> Dời sang mai</button>}
+      {onApplied && <button type="button" className={buttonClass('secondary', 'sm')} onClick={onApplied}><Send size={15} aria-hidden="true" /> Đã nộp</button>}
       {(item.event || item.deadline) && <button type="button" className="icon-button" aria-label={`Thêm thao tác: ${item.title}`} title="Thêm thao tác" onClick={onOpen}><MoreHorizontal size={18} aria-hidden="true" /></button>}
     </div>}
   </li>

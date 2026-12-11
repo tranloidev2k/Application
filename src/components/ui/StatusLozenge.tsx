@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom'
 import { Check, ChevronDown } from 'lucide-react'
 import { Status, STATUSES, STATUS_META } from '../../types'
 import { isInteractiveTarget } from '../../utils/interactive'
-import { StatusBadge } from './StatusBadge'
+import { buttonClass } from './Button'
 
 const ITEM_HEIGHT = 36
 const MENU_CHROME = 14 // padding and border around the items
@@ -29,9 +29,27 @@ function menuPosition(trigger: DOMRect, itemCount: number, align: 'start' | 'end
   return { left, bottom: window.innerHeight - trigger.top + GAP }
 }
 
+/** The status as a static lozenge: a tone dot and the label. */
+function Lozenge({ status }: { status: Status }) {
+  const meta = STATUS_META[status]
+  return <span className={`status-lozenge ${meta.tone}`}>{meta.label}</span>
+}
+
+type MenuProps = {
+  /** Limits the choices; defaults to every status. */
+  statuses?: Status[]
+  /** Appended to the trigger's accessible name, e.g. the job title, so many triggers on one page stay distinguishable. */
+  contextLabel?: string
+  variant?: 'lozenge' | 'icon' | 'button'
+  /** The visible text of the `button` variant. */
+  label?: string
+  extraAction?: { label: string; onSelect: () => void }
+}
+
 /**
- * The status badge as a menu button: one click opens a fixed menu of statuses, one more picks the new one.
- * `onSelect` only fires for a different status; route it through useStatusChange so the shared rule applies.
+ * The one status component. Without `onChange` it is a static lozenge. With `onChange` the lozenge is a menu button:
+ * one click opens a fixed menu of statuses, one more picks the new one.
+ * `onChange` only fires for a different status; route it through useStatusChange so the shared rule applies.
  * Clicks on the trigger and inside the menu never reach a clickable parent (row or card). An outside click only
  * dismisses the menu: it does not also activate a non-interactive parent such as a row.
  * The menu is portalled to <body>, so a scrolling or draggable ancestor (a board column or card) never clips or drags it.
@@ -39,18 +57,12 @@ function menuPosition(trigger: DOMRect, itemCount: number, align: 'start' | 'end
  * already shown (a board column). The `button` variant is a secondary button showing `label` (the detail page's 'Đóng đơn').
  * `extraAction` adds one plain item after the statuses, behind a separator (e.g. 'Chọn trạng thái khác…').
  */
-export function StatusMenu({ status, onSelect, statuses = STATUSES, contextLabel, variant = 'badge', label, extraAction }: {
-  status: Status
-  onSelect: (status: Status) => void
-  /** Limits the choices; defaults to every status. */
-  statuses?: Status[]
-  /** Appended to the trigger's accessible name, e.g. the job title, so many triggers on one page stay distinguishable. */
-  contextLabel?: string
-  variant?: 'badge' | 'icon' | 'button'
-  /** The visible text of the `button` variant. */
-  label?: string
-  extraAction?: { label: string; onSelect: () => void }
-}) {
+export function StatusLozenge({ status, onChange, ...menu }: { status: Status; onChange?: (status: Status) => void } & MenuProps) {
+  if (!onChange) return <Lozenge status={status} />
+  return <StatusMenu status={status} onSelect={onChange} {...menu} />
+}
+
+function StatusMenu({ status, onSelect, statuses = STATUSES, contextLabel, variant = 'lozenge', label, extraAction }: { status: Status; onSelect: (status: Status) => void } & MenuProps) {
   const [position, setPosition] = useState<MenuPosition | null>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
@@ -103,7 +115,7 @@ export function StatusMenu({ status, onSelect, statuses = STATUSES, contextLabel
   const openMenu = (trigger: HTMLElement) => setPosition(menuPosition(
     trigger.getBoundingClientRect(),
     statuses.length + (extraAction ? 1 : 0),
-    variant === 'badge' ? 'start' : 'end',
+    variant === 'lozenge' ? 'start' : 'end',
     extraAction ? SEPARATOR_HEIGHT : 0,
   ))
 
@@ -155,7 +167,7 @@ export function StatusMenu({ status, onSelect, statuses = STATUSES, contextLabel
     <button
       ref={triggerRef}
       type="button"
-      className={variant === 'icon' ? 'status-trigger-icon' : variant === 'button' ? 'secondary compact status-trigger-button' : 'status-trigger'}
+      className={variant === 'icon' ? 'status-trigger-icon' : variant === 'button' ? `${buttonClass('secondary', 'sm')} status-trigger-button` : 'status-trigger'}
       aria-haspopup="menu"
       aria-expanded={open}
       aria-controls={open ? menuId : undefined}
@@ -168,7 +180,7 @@ export function StatusMenu({ status, onSelect, statuses = STATUSES, contextLabel
         {label}
         <ChevronDown size={16} aria-hidden="true" />
       </> : <>
-        <StatusBadge status={status} />
+        <Lozenge status={status} />
         <span className="sr-only">, đổi trạng thái{contextLabel ? ` đơn ${contextLabel}` : ''}</span>
         <ChevronDown className="status-trigger-chevron" size={15} aria-hidden="true" />
       </>}
@@ -200,4 +212,35 @@ export function StatusMenu({ status, onSelect, statuses = STATUSES, contextLabel
       </>}
     </div>, document.body)}
   </>
+}
+
+const STEP = new Map([['ArrowRight', 1], ['ArrowDown', 1], ['ArrowLeft', -1], ['ArrowUp', -1]])
+
+/**
+ * Every status as a lozenge, with radio-group semantics (forms and the status modal): one tab stop (the selected chip), arrow keys and Home/End move the selection.
+ * Name it with `labelledBy` (the id of a visible label) or it falls back to an aria-label.
+ */
+export function StatusLozengeGroup({ value, onChange, autoFocusSelected = false, labelledBy }: { value: Status; onChange: (status: Status) => void; autoFocusSelected?: boolean; labelledBy?: string }) {
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const current = STATUSES.indexOf(value)
+    const step = STEP.get(event.key)
+    const index = event.key === 'Home' ? 0
+      : event.key === 'End' ? STATUSES.length - 1
+        : step ? (current + step + STATUSES.length) % STATUSES.length
+          : -1
+    if (index < 0 || event.altKey || event.ctrlKey || event.metaKey) return
+    event.preventDefault()
+    if (index !== current) onChange(STATUSES[index])
+    event.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]')[index]?.focus()
+  }
+  return <div className="status-picker" role="radiogroup" aria-label={labelledBy ? undefined : 'Trạng thái đơn ứng tuyển'} aria-labelledby={labelledBy} onKeyDown={onKeyDown}>
+    {STATUSES.map(status => {
+      const meta = STATUS_META[status]
+      const selected = value === status
+      return <button type="button" role="radio" aria-checked={selected} tabIndex={selected ? 0 : -1} key={status} data-autofocus={autoFocusSelected && selected ? '' : undefined} className={`status-choice ${meta.tone} ${selected ? 'selected' : ''}`} onClick={() => onChange(status)}>
+        <strong>{meta.label}</strong>
+        {selected && <Check size={16} aria-hidden="true" />}
+      </button>
+    })}
+  </div>
 }

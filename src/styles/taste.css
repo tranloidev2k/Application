@@ -1,70 +1,71 @@
+@layer pages {
 /* ==== Editorial-greeting restyle (design-taste-frontend, app rules) =====
    The frame (sidebar + top bar) shares the warm paper ground with no rule between them;
    the page lives on one white sheet inset 8px from the window's right and bottom edges.
    Colour sits on data and status; the teal accent is kept under 2% of the screen.
    ======================================================================== */
 
-body { background: var(--bg); color: var(--text); font-family: var(--font-sans); }
+body { background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); }
 .num, time, .count-pill, .kpi-value, .calendar-day-number, .week-header strong,
 .week-time-axis, .week-event time, .calendar-event time, table, .pipeline { font-variant-numeric: tabular-nums; }
 
 /* -- Frame and sheet -- */
-.sidebar { background: var(--bg); border-right: 0; }
-.topbar { background: var(--bg); border-bottom: 0; backdrop-filter: none; }
+.sidebar { background: var(--color-bg); border-right: 0; }
+.topbar { background: var(--color-bg); border-bottom: 0; backdrop-filter: none; }
 @media (min-width: 851px) {
-  .app-main { padding-right: 8px; padding-bottom: 8px; }
-  .app-main > main { min-height: calc(100vh - 80px); background: var(--canvas); border: 1px solid var(--line); border-radius: var(--r-xl); }
+  .app-main { padding-right: var(--space-100); padding-bottom: var(--space-100); }
+  .app-main > main { min-height: calc(100vh - 80px); background: var(--color-canvas); border: 1px solid var(--color-border); border-radius: var(--r-xl); }
 }
-.logo-mark { box-shadow: none; background: var(--accent); border-radius: var(--r-md); }
-.nav-item { color: var(--text-muted); }
-.nav-item:hover { background: var(--line); }
-.nav-item.active { background: var(--nav-active); }
+.logo-mark { box-shadow: none; background: var(--color-accent); border-radius: var(--r-md); }
+.nav-item { color: var(--color-text-muted); }
+.nav-item:hover { background: var(--color-border); color: var(--color-text); }
+.nav-item.active { background: var(--color-nav-active); color: var(--color-text); }
 .nav-item.active::before { display: none; }
-.nav-item .count-pill { background: var(--surface-subtle); }
+.nav-item .count-pill { background: var(--color-surface-subtle); }
+.nav-item:hover .count-pill, .nav-item.active .count-pill { background: var(--color-surface); }
+.nav-item .count-pill.danger { background: var(--color-surface-subtle); }
 
 /* -- Titles: app titles are 24px; the greeting is the one serif moment -- */
-.page-header h1 { font-size: 24px; font-weight: 500; letter-spacing: -.3px; line-height: 1.25; }
-.form-page .page-header h1 { font-size: 24px; letter-spacing: -.3px; }
-.dashboard-greeting h1 { font-family: var(--font-sans); font-size: 32px; font-weight: 600; letter-spacing: -.6px; line-height: 1.15; }
-.calendar-navigation h1 { font-size: 22px; font-weight: 500; letter-spacing: -.3px; }
+.page-header h1 { font-size: var(--font-size-500); font-weight: 600; letter-spacing: -.3px; line-height: var(--line-height-500); }
+.form-page .page-header h1 { font-size: var(--font-size-500); letter-spacing: -.3px; }
+.dashboard-greeting h1 { font-family: var(--font-sans); font-size: var(--font-size-600); font-weight: 600; letter-spacing: -.6px; line-height: var(--line-height-600); }
+.calendar-navigation h1 { font-size: var(--font-size-400); font-weight: 500; letter-spacing: -.3px; }
 
 /* -- Controls: flat, one fill, fully round -- */
-.primary, .secondary, .danger-button { border-radius: var(--r-md); box-shadow: none; font-weight: 500; }
-.primary:hover { transform: none; }
-.compact { min-height: 36px; }
 .field input, .field select, .field textarea, .search-box, .select-control { border-radius: var(--r-md); }
 
 /* -- Surfaces: flat panels on a tone step, no shadow at rest -- */
 /* -- Elevation: cards are one tonal step above the sheet and carry a soft shadow; no border under the shadow.
    Clickable cards lift a little on hover. Lines stay only inside a card (rows) and on inputs. -- */
 .panel, .table-panel, .next-card, .kpi-tile, .board-card, .today-summary, .form-page form, .calendar-shell {
-  border-color: transparent; background: var(--surface); box-shadow: var(--shadow-sm);
+  border-color: transparent; background: var(--color-surface); box-shadow: var(--shadow-sm);
 }
 .next-card, .kpi-tile, .board-card, .today-summary-next {
   transition: box-shadow .16s cubic-bezier(.2, .8, .2, 1), transform .16s cubic-bezier(.2, .8, .2, 1), background-color .16s ease, opacity .15s ease;
 }
-.next-card:hover, .kpi-tile:hover, .board-card:hover { border-color: transparent; background: var(--surface); box-shadow: var(--shadow-md); transform: translateY(-1px); }
+.next-card:hover, .kpi-tile:hover, .board-card:hover { border-color: transparent; background: var(--color-surface); box-shadow: var(--shadow-md); transform: translateY(-1px); }
 .today-summary-next:hover { box-shadow: var(--shadow-sm); }
 @media (prefers-reduced-motion: reduce) { .next-card:hover, .kpi-tile:hover, .board-card:hover { transform: none; } }
-.calendar-shell { border-color: var(--line); }
+.calendar-shell { border-color: var(--color-border); }
 
 /* -- Text the inspector found too faint or too small -- */
-.calendar-view-switch button, .segmented button { color: var(--text-muted); }
-.dashboard-greeting p, .dashboard-greeting time { color: var(--text-muted); }
-.week-event time, .week-event small, .calendar-event time { font-size: 12px; }
+.calendar-view-switch button, .segmented button { color: var(--color-text-muted); }
+.segmented button.active, .segmented button[aria-pressed="true"], .segmented button[aria-selected="true"], .calendar-view-switch button.active { color: var(--color-text); }
+.dashboard-greeting p, .dashboard-greeting time { color: var(--color-text-muted); }
+.week-event time, .week-event small, .calendar-event time { font-size: var(--font-size-100); }
 
 /* -- Phone: the sheet is the screen; text keeps a 16px margin -- */
 @media (max-width: 850px) {
-  .page { padding-left: 18px; padding-right: 18px; }
-  .calendar-toolbar { padding-left: 16px; padding-right: 16px; }
+  .page { padding-left: var(--space-200); padding-right: var(--space-200); }
+  .calendar-toolbar { padding-left: var(--space-200); padding-right: var(--space-200); }
 }
 
 /* -- No icons in tinted squares: an icon, where it helps, is plain and in the text colour -- */
 .empty-state > span, .empty-state.onboarding > span, .empty-tab > span, .empty-mini > span,
 .onboarding-step-icon {
-  background: transparent; color: var(--text-muted);
+  background: transparent; color: var(--color-text-muted);
 }
-.empty-state.onboarding > span { color: var(--accent); }
+.empty-state.onboarding > span { color: var(--color-accent); }
 /* Selected states are a tone step, not a glow */
 .segmented button.active, .segmented button[aria-pressed="true"], .segmented button[aria-selected="true"], .calendar-view-switch button.active,
 .calendar-view-switch button[aria-pressed="true"] { box-shadow: none; }
@@ -78,98 +79,32 @@ body { background: var(--bg); color: var(--text); font-family: var(--font-sans);
 .timeline-icon.interview, .timeline-icon.task {
   width: auto; height: auto; background: transparent; border-radius: 0;
 }
-.next-card-icon, .kpi-icon, .next-step-icon { color: var(--text-muted); }
-.next-card-icon { color: var(--tone-fg, var(--text-muted)); }
-.next-step-item.overdue .next-step-icon { background: transparent; color: var(--danger); }
-.timeline-icon { width: 31px; background: var(--surface); }
-.kpi-tile strong, .kpi-value { font-size: 32px; font-weight: 400; letter-spacing: -.5px; }
-.eyebrow, .detail-hero .eyebrow { color: var(--text-muted); font-size: var(--fs-base); font-weight: 500; letter-spacing: 0; text-transform: none; }
-.task-group-title { text-transform: none; letter-spacing: 0; font-size: var(--fs-sm); }
+.next-card-icon, .kpi-icon, .next-step-icon { color: var(--color-text-muted); }
+.next-card-icon { color: var(--tone-fg, var(--color-text-muted)); }
+.next-step-item.overdue .next-step-icon { background: transparent; color: var(--color-danger); }
+.timeline-icon { width: 31px; background: var(--color-surface); }
+.kpi-tile strong, .kpi-value { font-size: var(--font-size-500); font-weight: 400; letter-spacing: -.5px; }
+.eyebrow, .detail-hero .eyebrow { color: var(--color-text-muted); font-size: var(--font-size-200); font-weight: 500; letter-spacing: 0; text-transform: none; }
+.task-group-title { text-transform: none; letter-spacing: 0; font-size: var(--font-size-200); }
 /* The calendar is the sheet's content, not a card on a grey band */
 .calendar-page { background: transparent; padding: 0; }
 .calendar-shell { border: 0; border-radius: var(--r-lg); }
-@media (max-width: 850px) { .calendar-page { padding: 12px 16px; } }
+@media (max-width: 850px) { .calendar-page { padding: var(--space-150) var(--space-200); } }
 /* Week blocks: a flat tinted fill, no side border */
-.week-event, .week-event.event-color:not(.completed) { border-left: 0; padding-left: 8px; }
+.week-event, .week-event.event-color:not(.completed) { border-left: 0; padding-left: var(--space-100); }
 .calendar-event { box-shadow: none; }
 .calendar-deadline { box-shadow: none; }
 
-/* ==== Dark theme ======================================================== */
-:root {
-  color-scheme: dark;
-  /* Neutrals carry a trace of the brand teal (OKLCH hue 200, chroma ≤ .012) so greys and accent read as one family.
-     Elevation is tonal: frame < canvas (the sheet) < surface (cards, which also take --shadow-sm) < surface-subtle. */
-  --bg: #080c0c;            /* the frame, L .15 */
-  --canvas: #0c1011;        /* the sheet under the cards, L .17 */
-  --surface: #151b1b;       /* cards, panels, dialogs, L .215 */
-  --surface-subtle: #1c2222;
-  --line: #262d2d;
-  --line-strong: #323a3a;
-  --border-input: #485252;
-  --text: #e8ecec;
-  --text-muted: #afb6b6;
-  --text-subtle: #929a9b;   /* 5.6:1 on --surface-subtle */
-  --ink: #ececee;           /* primary buttons: light fill, dark text */
-  --ink-hover: #ffffff;
-  --on-ink: #080c0c;
-  --nav-active: #1f2526;
-  --accent: #4fb8ab;
-  --focus: #4fb8ab;
-  --focus-ring: 0 0 0 2px rgba(79, 184, 171, .45);
-  /* Hue families share one OKLCH recipe, keyed to the brand teal (L .72, C .1): text tint L .86 C .08,
-     fill L .28 C .045, border L .38 C .07, mark/icon L .72 C .13 (amber .77 so it reads as amber, not brown).
-     Same lightness and chroma, only hue changes: that is what keeps the kinds and statuses in one key. */
-  /* The -soft fills are neutral: the hue lives in the icon or text on top, not in a tinted block. */
-  /* One family: teal is the brand, action and 'done'; red only means late or destructive; amber only means a deadline. */
-  --danger: #eb827b;   --danger-soft: #1c2222;
-  --warning: #e4a74a;  --warning-soft: #1c2222;
-  --success: #4fb8ab;  --success-soft: #1c2222;
-  --accent-soft: #1c2222;
-  --accent-on-ink: #1b6e66;
-  --success-on-ink: #166534;
-  --shadow-sm: 0 1px 2px rgb(0 0 0 / .35), 0 2px 8px rgb(0 0 0 / .22);
-  --shadow-md: 0 2px 4px rgb(0 0 0 / .35), 0 8px 24px rgb(0 0 0 / .32);
-  --shadow-lg: 0 12px 40px rgb(0 0 0 / .55);
-
-  /* Pipeline statuses: one teal ramp that brightens as the application advances; rejected is the muted red, the
-     two inactive ones are grey. The label always travels with the dot. */
-  --status-saved-fg: #868c8c;  --status-saved-bg: #1c2222;  --status-saved-border: #323a3a;
-  --status-applied-fg: #2f8177;  --status-applied-bg: #1c2222;  --status-applied-border: #323a3a;
-  --status-screening-fg: #44a195;  --status-screening-bg: #1c2222;  --status-screening-border: #323a3a;
-  --status-interview-fg: #59c3b5;  --status-interview-bg: #1c2222;  --status-interview-border: #323a3a;
-  --status-offer-fg: #89e5d7;  --status-offer-bg: #1c2222;  --status-offer-border: #323a3a;
-  --status-rejected-fg: #cb6d67;  --status-rejected-bg: #1c2222;  --status-rejected-border: #323a3a;
-  --status-withdrawn-fg: #727878;  --status-withdrawn-bg: #1c2222;  --status-withdrawn-border: #323a3a;
-
-  /* Calendar kinds: the interview is the teal one; application tasks slate, personal ones neutral; amber and red
-     keep their meaning (deadline, late). */
-  --event-interview-fg: #abe5dc;  --event-interview-bg: #102c28;  --event-interview-line: #4eb9ac;
-  --event-task-fg: #c5dce4;  --event-task-bg: #1e282c;  --event-task-line: #86acb8;
-  --event-personal-fg: #d2d9d9;  --event-personal-bg: #242727;  --event-personal-line: #9ca7a7;
-  --event-deadline-fg: #f2d2a7;  --event-deadline-bg: #312410;  --event-deadline-line: #cd9a50;
-  --event-overdue-fg: #fec8c3;  --event-overdue-bg: #371f1d;  --event-overdue-line: #e18881;
-  /* Picked colours: same lightness, lower chroma, so a picked colour never out-shouts the brand. */
-  --event-color-blue-fg: #b4d5f8;  --event-color-blue-bg: #1c2834;  --event-color-blue-border: #73a3d5;
-  --event-color-green-fg: #b6ddbd;  --event-color-green-bg: #1d2a1f;  --event-color-green-border: #75ae81;
-  --event-color-amber-fg: #e9cca6;  --event-color-amber-bg: #2f2517;  --event-color-amber-border: #bf965d;
-  --event-color-red-fg: #f6c2bd;  --event-color-red-bg: #33211f;  --event-color-red-border: #d18882;
-  --event-color-violet-fg: #d3caf5;  --event-color-violet-bg: #272433;  --event-color-violet-border: #a293d1;
-  --event-color-pink-fg: #f1c2d6;  --event-color-pink-bg: #312128;  --event-color-pink-border: #c987a6;
-  --event-color-teal-fg: #a5ded5;  --event-color-teal-bg: #162b28;  --event-color-teal-border: #55b1a5;
-  --event-color-gray-fg: #d1d6d6;  --event-color-gray-bg: #242828;  --event-color-gray-border: #9ea4a4;
-}
-/* Light-only literals elsewhere */
-.topbar { background: var(--bg); }
-.week-column.drop-target { background: rgba(255, 255, 255, .04); box-shadow: inset 0 0 0 2px var(--line-strong); }
-.week-event.create-preview { background: var(--accent-soft); }
-.modal-backdrop, .nav-scrim { background: rgba(0, 0, 0, .6); }
-.toast { background: #e8ecec; color: #080c0c; }
-.toast-close { color: rgba(17, 18, 20, .6); }
-.toast-action:hover, .toast-close:hover { background: rgba(17, 18, 20, .08); color: #111214; }
-.week-column.today, .calendar-day.today { background: rgba(255, 255, 255, .025); }
-.skeleton { background-color: var(--line); }
-.monogram { background: var(--surface-subtle); color: var(--text-muted); box-shadow: inset 0 0 0 1px var(--line); }
-/* Short events also carry .compact: they must keep their real height, not the compact button's 36px minimum,
+/* -- Themed fills (values live in tokens.css) -- */
+.topbar { background: var(--color-bg); }
+.week-column.drop-target { background: var(--color-drop-target); box-shadow: inset 0 0 0 2px var(--color-border-strong); }
+.week-event.create-preview { background: var(--color-accent-soft); }
+.modal-backdrop, .nav-scrim, .side-panel-backdrop { background: var(--color-overlay); }
+.week-column.today, .calendar-day.today { background: var(--color-today); }
+.skeleton { background-color: var(--color-skeleton); }
+.monogram { background: var(--color-surface-subtle); color: var(--color-text-muted); box-shadow: inset 0 0 0 1px var(--color-border); }
+/* Short events also carry .compact: they must keep their real height, not the small button's 32px minimum,
    or they overlap the next event. */
 .week-event.compact { min-height: 0; padding-top: 1px; padding-bottom: 1px; }
-.week-event.compact strong, .week-event.compact time { line-height: 13px; font-size: 11.5px; }
+.week-event.compact strong, .week-event.compact time { line-height: 13px; font-size: var(--font-size-100); }
+}

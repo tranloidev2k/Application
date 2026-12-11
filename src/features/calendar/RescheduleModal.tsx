@@ -5,6 +5,7 @@ import { calendarDateKey, formatTime } from '../../utils/date'
 import { Field } from '../../components/ui/Field'
 import { Modal } from '../../components/ui/Modal'
 import { calendarEventEnd, CalendarEvent, formatDuration, KIND_LABEL } from './calendarUtils'
+import { Button, buttonClass } from '../../components/ui/Button'
 
 const pad2 = (value: number) => String(value).padStart(2, '0')
 
@@ -40,7 +41,7 @@ export function RescheduleModal({ event, onClose, onSave }: {
     onClose={onClose}
     onSubmit={submit}
     dirty={dirty}
-    footer={<><button type="button" className="secondary" onClick={onClose}>Hủy</button><button type="submit" className="primary" disabled={invalid}>Lưu thời gian</button></>}
+    footer={<><Button variant="secondary" onClick={onClose}>Hủy</Button><button type="submit" className={buttonClass('primary')} disabled={invalid}>Lưu thời gian</button></>}
   >
     <div className="form-grid">
       <div className="form-grid two">

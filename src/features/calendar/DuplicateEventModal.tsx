@@ -8,6 +8,7 @@ import { Modal } from '../../components/ui/Modal'
 import { calendarEventEnd, CalendarEvent, KIND_LABEL, WEEKDAY_SHORT } from './calendarUtils'
 import { DuplicateDatePicker } from './DuplicateDatePicker'
 import { dateFromKey, duplicatePresets, MAX_DUPLICATES } from './duplicateEvent'
+import { Button, buttonClass } from '../../components/ui/Button'
 
 const pad2 = (value: number) => String(value).padStart(2, '0')
 const SUMMARY_LIMIT = 8
@@ -63,7 +64,7 @@ export function DuplicateEventModal({ event, onClose, onSave }: {
     onClose={onClose}
     onSubmit={submit}
     dirty={count > 0}
-    footer={<><button type="button" className="secondary" onClick={onClose}>Hủy</button><button type="submit" className="primary" disabled={!count}>{count ? `Tạo ${count} bản sao` : 'Chọn ngày để nhân bản'}</button></>}
+    footer={<><Button variant="secondary" onClick={onClose}>Hủy</Button><button type="submit" className={buttonClass('primary')} disabled={!count}>{count ? `Tạo ${count} bản sao` : 'Chọn ngày để nhân bản'}</button></>}
   >
     <div className="duplicate-event">
       <div className="duplicate-source">
@@ -91,7 +92,7 @@ export function DuplicateEventModal({ event, onClose, onSave }: {
         </p>
         {count > 0 && <>
           <p className="duplicate-days">{sorted.slice(0, SUMMARY_LIMIT).map(shortDay).join(', ')}{count > SUMMARY_LIMIT ? ` và ${count - SUMMARY_LIMIT} ngày khác` : ''}</p>
-          <button type="button" className="text-button" onClick={() => setSelected(new Set())}>Bỏ chọn tất cả</button>
+          <button type="button" className={buttonClass('subtle', 'sm')} onClick={() => setSelected(new Set())}>Bỏ chọn tất cả</button>
         </>}
       </div>
     </div>

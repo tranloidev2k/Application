@@ -4,10 +4,11 @@ import { Check, ListTodo, Plus, Trash2 } from 'lucide-react'
 import { JobTask } from '../../../types'
 import { formatDateTime } from '../../../utils/date'
 import { EmptyTab } from '../../../components/ui/EmptyTab'
+import { buttonClass } from '../../../components/ui/Button'
 
 export function Tasks({ tasks, now, onAdd, onToggle, onDelete }: { tasks: JobTask[]; now: Date | null; onAdd: () => void; onToggle: (task: JobTask) => void; onDelete: (task: JobTask) => void }) {
   return <div className="tab-content">
-    <div className="tab-toolbar"><h3>Việc cần làm</h3><button type="button" className="secondary compact" onClick={onAdd}><Plus size={17} /> Thêm việc</button></div>
+    <div className="tab-toolbar"><h3>Việc cần làm</h3><button type="button" className={buttonClass('secondary', 'sm')} onClick={onAdd}><Plus size={17} /> Thêm việc</button></div>
     {tasks.length ? <ul className="detail-task-list">{tasks.map(task => {
       const overdue = Boolean(now && task.dueAt && !task.completedAt && new Date(task.dueAt).getTime() < now.getTime())
       return <li className={`detail-task ${task.completedAt ? 'done' : ''}`} key={task.id}>

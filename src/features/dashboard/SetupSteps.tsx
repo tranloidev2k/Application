@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { Check } from 'lucide-react'
 import type { SetupStep } from './onboardingSteps'
+import { buttonClass } from '../../components/ui/Button'
 
 /** The onboarding checklist, full (first run) or compact (the 'Hoàn tất thiết lập' card). */
 export function SetupSteps({ steps, compact = false }: { steps: SetupStep[]; compact?: boolean }) {
@@ -13,7 +14,7 @@ export function SetupSteps({ steps, compact = false }: { steps: SetupStep[]; com
         <strong>{step.label}<span className="sr-only">{step.done ? ' (đã xong)' : ' (chưa xong)'}</span></strong>
         {!compact && <small>{step.hint}</small>}
       </span>
-      {!step.done && step.action && <Link className={`${step.action.primary ? 'primary' : 'secondary'} compact`} href={step.action.href}>{step.action.label}</Link>}
+      {!step.done && step.action && <Link className={buttonClass(step.action.primary ? 'primary' : 'secondary', 'sm')} href={step.action.href}>{step.action.label}</Link>}
     </li>)}
   </ol>
 }

@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { DragEvent, MouseEvent, useRef } from 'react'
 import { Application, Status } from '../../../types'
 import { Monogram } from '../../../components/ui/Monogram'
-import { StatusMenu } from '../../../components/ui/StatusMenu'
+import { StatusLozenge } from '../../../components/ui/StatusLozenge'
 import { formatAgo } from '../../../utils/date'
 import { isInteractiveTarget } from '../../../utils/interactive'
 import { getNextAction } from '../../../utils/nextAction'
@@ -59,7 +59,7 @@ export function BoardCard({ app, now, dragging, navigate, onDragStart, onDragEnd
   >
     <div className="board-card-head">
       <Link id={linkId} className="board-card-title" href={href} draggable={false}>{app.jobTitle}</Link>
-      <StatusMenu variant="icon" status={app.status} contextLabel={app.jobTitle} onSelect={status => onMenuMove(app, status)} />
+      <StatusLozenge variant="icon" status={app.status} contextLabel={app.jobTitle} onChange={status => onMenuMove(app, status)} />
     </div>
     <div className="board-card-company">
       <Monogram name={app.companyName} />

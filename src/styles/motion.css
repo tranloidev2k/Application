@@ -1,3 +1,4 @@
+@layer pages {
 /* ==== 6. Motion ========================================================= */
 @keyframes fade { from { opacity: 0; } }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
@@ -12,5 +13,5 @@
     transition-duration: .01ms !important;
     scroll-behavior: auto !important;
   }
-  .primary:hover { transform: none; }
+}
 }

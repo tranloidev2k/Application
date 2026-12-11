@@ -5,7 +5,7 @@ import { MouseEvent } from 'react'
 import { Pencil, Trash2 } from 'lucide-react'
 import { Application, Status } from '../../../types'
 import { Monogram } from '../../../components/ui/Monogram'
-import { StatusMenu } from '../../../components/ui/StatusMenu'
+import { StatusLozenge } from '../../../components/ui/StatusLozenge'
 import { isInteractiveTarget } from '../../../utils/interactive'
 import { NextActionCell } from './NextActionCell'
 import { TimelineCell } from './TimelineCell'
@@ -41,7 +41,7 @@ export function ApplicationRow({ app, now, navigate, onStatusSelect, onAddNext, 
       </div>
     </div>
     <div className="status-cell" role="cell">
-      <StatusMenu status={app.status} contextLabel={app.jobTitle} onSelect={status => onStatusSelect(app, status)} />
+      <StatusLozenge status={app.status} contextLabel={app.jobTitle} onChange={status => onStatusSelect(app, status)} />
     </div>
     <div className="next-cell" role="cell"><NextActionCell app={app} now={now} onAdd={onAddNext} /></div>
     <div className="timeline-cell" role="cell"><TimelineCell app={app} now={now} /></div>

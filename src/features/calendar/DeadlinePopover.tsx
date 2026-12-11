@@ -3,9 +3,10 @@
 import { useId } from 'react'
 import { ArrowRight, BriefcaseBusiness, CalendarClock, Flag, Sparkles, X } from 'lucide-react'
 import { calendarDayDiff, formatDate } from '../../utils/date'
-import { StatusBadge } from '../../components/ui/StatusBadge'
+import { StatusLozenge } from '../../components/ui/StatusLozenge'
 import { CalendarPopover } from './CalendarPopover'
 import { CalendarDeadline, PopoverAnchor, WEEKDAY_NAMES } from './calendarUtils'
+import { Button } from '../../components/ui/Button'
 
 /** 'Còn 3 ngày' | 'Hôm nay là hạn cuối' | 'Đã quá hạn 2 ngày'. */
 const remainingLabel = (days: number) => {
@@ -42,11 +43,11 @@ export function DeadlinePopover({ deadline, now, anchor, onClose, onOpenDetail }
         <em className={days < 0 ? 'calendar-context-overdue' : ''}>{remainingLabel(days)}</em>
       </span></p>
       <p><BriefcaseBusiness size={17} aria-hidden="true" /><span><small>Ứng tuyển</small><strong>{application.jobTitle}</strong><em>{application.companyName}</em></span></p>
-      <p><Sparkles size={17} aria-hidden="true" /><span><small>Trạng thái</small><StatusBadge status={application.status} /></span></p>
+      <p><Sparkles size={17} aria-hidden="true" /><span><small>Trạng thái</small><StatusLozenge status={application.status} /></span></p>
     </div>
     <div className="calendar-context-buttons">
       <div className="calendar-context-main">
-        <button type="button" className="primary" onClick={onOpenDetail}>Mở trang chi tiết <ArrowRight size={17} aria-hidden="true" /></button>
+        <Button variant="primary" onClick={onOpenDetail}>Mở trang chi tiết <ArrowRight size={17} aria-hidden="true" /></Button>
       </div>
     </div>
   </CalendarPopover>

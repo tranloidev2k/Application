@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from 'next'
 import { AppShell } from '../src/components/layout/AppShell'
 import { AppProvider } from '../src/context/AppDataContext'
+import { ThemeProvider } from '../src/components/theme/ThemeProvider'
+import { THEME_COLORS } from '../src/components/theme/themeConfig'
 import '../src/styles/tokens.css'
 import '../src/styles/base.css'
 import '../src/styles/layout.css'
@@ -27,20 +29,25 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#111214',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: THEME_COLORS.light },
+    { media: '(prefers-color-scheme: dark)', color: THEME_COLORS.dark },
+  ],
 }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="vi">
+  return <html lang="vi" suppressHydrationWarning>
     <head>
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400&display=swap" rel="stylesheet" />
     </head>
     <body>
-      <AppProvider>
-        <AppShell>{children}</AppShell>
-      </AppProvider>
+      <ThemeProvider>
+        <AppProvider>
+          <AppShell>{children}</AppShell>
+        </AppProvider>
+      </ThemeProvider>
     </body>
   </html>
 }
