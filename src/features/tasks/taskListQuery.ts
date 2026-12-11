@@ -1,6 +1,6 @@
 import { Application } from '../../types'
 import { calendarDateKey, calendarDayDiff, formatTime, pad2 } from '../../utils/date'
-import { calendarEventEnd, calendarEventKey, CalendarDeadline, CalendarEvent, CalendarEventKind, eventTimeRange, KIND_LABEL, WEEKDAY_SHORT } from '../calendar/calendarUtils'
+import { calendarEventEnd, calendarEventKey, CalendarDeadline, CalendarEvent, CalendarEventKind, eventTimeRange, formatDuration, KIND_LABEL, WEEKDAY_SHORT } from '../calendar/calendarUtils'
 
 export type TaskKind = CalendarEventKind | 'deadline'
 /** 'Cần làm' (open work, overdue pinned on top), 'Đã xong', 'Tất cả'. */
@@ -197,31 +197,50 @@ export function todayIndex(items: TaskListItem[], now: Date) {
 
 const shortDate = (date: Date, now: Date) =>
   `${WEEKDAY_SHORT[date.getDay()]}, ${pad2(date.getDate())}/${pad2(date.getMonth() + 1)}${date.getFullYear() === now.getFullYear() ? '' : `/${date.getFullYear()}`}`
-/** 'Hôm nay' | 'Ngày mai' | 'Hôm qua' | 'T2, 14/12'. */
-const relativeDay = (date: Date, now: Date) => {
-  const diff = calendarDayDiff(date, now)
-  return diff === 0 ? 'Hôm nay' : diff === 1 ? 'Ngày mai' : diff === -1 ? 'Hôm qua' : shortDate(date, now)
+/** '[N23] Ôn pandas' → { tag: 'N23', text: 'Ôn pandas' }: a short bracketed code at the start is shown as its own chip. */
+export function splitTitleTag(title: string): { tag?: string; text: string } {
+  const match = /^\[([^\]\s][^\]]{0,11})\]\s*(.+)$/.exec(title.trim())
+  return match ? { tag: match[1], text: match[2] } : { text: title }
+}
+
+/** One line that sums up a note: its first list item (without the bullet), else its first line; backticks dropped. */
+export function noteExcerpt(note?: string) {
+  if (!note?.trim()) return ''
+  const lines = note.split(/\r?\n/).map(line => line.trim()).filter(Boolean)
+  const item = lines.find(line => /^([•\-*]|\d+[.)])\s+/.test(line))
+  return (item ?? lines[0]).replace(/^([•\-*]|\d+[.)])\s+/, '').replace(/`/g, '')
+}
+
+/** The day an item is listed under: when it was done in 'Đã xong', else its start; null with no due time. */
+export const listedDay = (item: TaskListItem, tab: TaskTab) => tab === 'done' && item.completedAt ? item.completedAt : item.start
+
+/**
+ * The time column of a row: the time range (or 'Cả ngày' / 'Chưa có hạn') and, under it, the duration, how late it
+ * is, or in 'Đã xong' the due day it had.
+ */
+export function rowTime(item: TaskListItem, now: Date, tab: TaskTab): { primary: string; secondary: string; late: boolean } {
+  if (tab === 'done' && item.completedAt) return { primary: `Xong ${formatTime(item.completedAt)}`, secondary: item.start ? `Hạn ${shortDate(item.start, now)}` : 'Chưa có hạn', late: false }
+  if (!item.start) return { primary: 'Chưa có hạn', secondary: '', late: false }
+  const primary = item.event ? eventTimeRange(item.event) : 'Cả ngày'
+  if (item.overdue) {
+    const diff = calendarDayDiff(item.start, now)
+    return { primary, secondary: diff < 0 ? `Trễ ${-diff} ngày` : `Trễ từ ${formatTime(item.start)}`, late: true }
+  }
+  const minutes = item.event && item.end ? Math.round((item.end.getTime() - item.start.getTime()) / 60000) : 0
+  return { primary, secondary: minutes > 0 ? formatDuration(minutes) : '', late: false }
 }
 
 /**
- * The two lines of the time column: when, relative to today ('Hôm nay', 'Trễ 3 ngày', 'Chưa có hạn'), and the
- * exact day or time under it. In 'Đã xong': when it was done ('Xong hôm qua') and its due day.
+ * Today at a glance for the summary card: how many of today's checkable tasks are done, and the next open item from
+ * today on (overdue ones aside).
  */
-export function whenLabel(item: TaskListItem, now: Date, tab: TaskTab = 'todo'): { primary: string; secondary: string } {
-  // 'Đã xong' reads by when the work was done, with the due day it had under it.
-  if (tab === 'done' && item.completedAt) {
-    const day = relativeDay(item.completedAt, now)
-    return {
-      primary: `Xong ${/^(Hôm|Ngày)/.test(day) ? day.toLowerCase() : day}`,
-      secondary: item.start ? `Hạn ${shortDate(item.start, now)}` : 'Chưa có hạn',
-    }
-  }
-  if (!item.start) return { primary: 'Chưa có hạn', secondary: item.completed ? '' : 'Đặt hạn trong đơn' }
-  const time = item.event ? eventTimeRange(item.event) : 'Cả ngày'
-  if (item.overdue) {
-    const diff = calendarDayDiff(item.start, now)
-    if (diff < 0) return { primary: `Trễ ${-diff} ngày`, secondary: item.event ? `${shortDate(item.start, now)} · ${formatTime(item.start)}` : shortDate(item.start, now) }
-    return { primary: `Trễ từ ${formatTime(item.start)}`, secondary: time }
-  }
-  return { primary: relativeDay(item.start, now), secondary: time }
+export function todaySummary(items: TaskListItem[], now: Date) {
+  const todayKey = calendarDateKey(now)
+  const today = items.filter(item => item.start && calendarDateKey(item.start) === todayKey)
+  const checkable = today.filter(item => item.checkEvent)
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
+  const next = items
+    .filter(item => item.start && !item.completed && !item.past && !item.overdue && item.start.getTime() >= startOfToday)
+    .sort(byTime)[0]
+  return { total: checkable.length, done: checkable.filter(item => item.completed).length, todayCount: today.length, next }
 }

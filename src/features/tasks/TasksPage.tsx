@@ -1,18 +1,19 @@
 'use client'
 
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, Ref, useEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent, MouseEvent } from 'react'
 import { ArrowRight, CalendarClock, Check, ChevronDown, Flag, ListTodo, MoreHorizontal, Plus, Search, Send, Video, X } from 'lucide-react'
 import { Application } from '../../types'
 import type { ToastFn, UpdateApplicationFn } from '../../context/AppDataContext'
 import { PageHeader } from '../../components/layout/PageHeader'
 import { useMinuteClock } from '../../hooks/useMinuteClock'
-import { eventColorClass } from '../../utils/eventColors'
-import { anchorOf, CalendarEvent, deadlineAriaLabel, eventAriaLabel } from '../calendar/calendarUtils'
+import { calendarDateKey, calendarDayDiff } from '../../utils/date'
+import { anchorOf, CalendarEvent, deadlineAriaLabel, eventAriaLabel, WEEKDAY_SHORT } from '../calendar/calendarUtils'
 import { useEventOverlays } from '../calendar/useEventOverlays'
 import { useStatusChange } from '../applications/useStatusChange'
 import { KindFilterMenu } from './KindFilterMenu'
-import { queryTaskItems, SORT_OPTIONS, TAB_OPTIONS, TASK_KIND_LABEL, TaskListItem, TaskSort, TaskTab, todayIndex, toTaskItems, whenLabel } from './taskListQuery'
+import { listedDay, noteExcerpt, queryTaskItems, rowTime, SORT_OPTIONS, splitTitleTag, TAB_OPTIONS, TASK_KIND_LABEL, TaskListItem, TaskSort, TaskTab, todayIndex, toTaskItems } from './taskListQuery'
+import { TodaySummary } from './TodaySummary'
 import { useTaskListQuery } from './useTaskListQuery'
 
 /** How long a task ticked off in 'Cần làm' stays in place (struck through) before it leaves, so the tick can be seen and undone. */
@@ -34,6 +35,24 @@ function laterToday(start: Date, now: Date) {
 const meetingUrl = (event?: CalendarEvent) => {
   const value = event?.interview?.format === 'online' ? event.interview.locationOrMeetingUrl?.trim() : undefined
   return value && /^https?:\/\//i.test(value) ? value : undefined
+}
+
+/** The day a row is grouped under, as a key ('undated' with no due time). */
+const dayKeyOf = (item: TaskListItem, tab: TaskTab) => {
+  const day = listedDay(item, tab)
+  return day ? calendarDateKey(day) : 'undated'
+}
+
+/** The big day block on the first row of each day: '12' over 'T7' ('Hôm nay' for today), plus the month when it differs. */
+function DayBadge({ day, now, overdue }: { day: Date | null; now: Date; overdue: boolean }) {
+  if (!day) return <span className="task-day-badge undated"><b aria-hidden="true">–</b><small>Chưa hạn</small></span>
+  const diff = calendarDayDiff(day, now)
+  const otherMonth = day.getMonth() !== now.getMonth() || day.getFullYear() !== now.getFullYear()
+  return <span className={`task-day-badge ${diff === 0 ? 'today' : ''} ${overdue ? 'overdue' : ''}`}>
+    <b>{day.getDate()}</b>
+    <small>{diff === 0 ? 'Hôm nay' : WEEKDAY_SHORT[day.getDay()]}</small>
+    {otherMonth && diff !== 0 && <small className="task-day-month">thg {day.getMonth() + 1}</small>}
+  </span>
 }
 
 /**
@@ -63,6 +82,10 @@ export function TasksPage({ applications, ready, navigate, updateApplication, to
     : item), [all, leaving, list.tab, now])
   const { tabCounts, kindCounts, items, pinned } = queryTaskItems(listed, { query: list.query, tab: list.tab, kinds: list.kinds, sort: list.sort })
   const todayAt = list.tab === 'all' && list.sort === 'time-asc' ? todayIndex(items, now) : -1
+  // Sorted by time, rows of the same day share one day block (shown on the first); sorted by name or kind, every row has its own.
+  const grouped = list.sort === 'time-asc' || list.sort === 'time-desc'
+  const todayKey = calendarDateKey(now)
+  const todayEmpty = todayAt >= 0 && dayKeyOf(items[todayAt], list.tab) !== todayKey
   const openCount = all.filter(item => !item.completed && !item.past).length
   const overdueCount = all.filter(item => item.overdue).length
   const subtitle = ready && all.length ? `${openCount} việc cần làm${overdueCount ? ` · ${overdueCount} quá hạn` : ''}` : undefined
@@ -141,6 +164,7 @@ export function TasksPage({ applications, ready, navigate, updateApplication, to
         </label>
       </div>
     </div>
+    {list.tab !== 'done' && !list.filtersActive && ready && <TodaySummary items={all} now={now} onOpen={open} />}
     {list.filtersActive && <div className="active-filter">
       <span>{items.length} kết quả phù hợp</span>
       <button type="button" onClick={list.clear}><X size={14} aria-hidden="true" /> Xóa bộ lọc</button>
@@ -154,19 +178,29 @@ export function TasksPage({ applications, ready, navigate, updateApplication, to
               <CalendarClock size={15} aria-hidden="true" /> Dời {movableOverdue.length > 1 ? 'tất cả ' : ''}sang hôm nay
             </button>}
           </li>}
-          {items.map((item, index) => <Fragment key={item.key}>
-            {pinned > 0 && index === pinned && <li className="task-list-heading">Sắp tới</li>}
-            {index === todayAt && <li className="task-list-today" ref={todayRef}><span>Hôm nay</span></li>}
-            <TaskListRow
-              item={item}
-              now={now}
-              tab={list.tab}
-              onOpen={open(item)}
-              onToggle={() => tick(item)}
-              onTomorrow={item.event && item.start ? () => moveEvent(item.event!, sameTimeOn(item.start!, now, 1)) : undefined}
-              onApplied={item.deadline ? () => requestStatusChange(item.deadline!.application, 'APPLIED') : undefined}
-            />
-          </Fragment>)}
+          {items.map((item, index) => {
+            const key = dayKeyOf(item, list.tab)
+            const sectionStart = index === 0 || index === pinned
+            const firstOfDay = !grouped || sectionStart || key !== dayKeyOf(items[index - 1], list.tab)
+            return <Fragment key={item.key}>
+              {pinned > 0 && index === pinned && <li className="task-list-heading">Sắp tới</li>}
+              {index === todayAt && todayEmpty && <li className="task-day-empty" ref={todayRef}>
+                <DayBadge day={now} now={now} overdue={false} /><span>Không có việc nào hôm nay</span>
+              </li>}
+              <TaskListRow
+                item={item}
+                now={now}
+                tab={list.tab}
+                day={firstOfDay ? listedDay(item, list.tab) : undefined}
+                dayStart={grouped && firstOfDay && !sectionStart}
+                rowRef={index === todayAt && !todayEmpty ? todayRef : undefined}
+                onOpen={open(item)}
+                onToggle={() => tick(item)}
+                onTomorrow={item.event && item.start ? () => moveEvent(item.event!, sameTimeOn(item.start!, now, 1)) : undefined}
+                onApplied={item.deadline ? () => requestStatusChange(item.deadline!.application, 'APPLIED') : undefined}
+              />
+            </Fragment>
+          })}
         </ul>
         : <div className="tasks-empty">
           <ListTodo aria-hidden="true" />
@@ -182,22 +216,34 @@ export function TasksPage({ applications, ready, navigate, updateApplication, to
   </div>
 }
 
-function TaskListRow({ item, now, tab, onOpen, onToggle, onTomorrow, onApplied }: {
+function TaskListRow({ item, now, tab, day, dayStart, rowRef, onOpen, onToggle, onTomorrow, onApplied }: {
   item: TaskListItem
   now: Date
   tab: TaskTab
+  /** The day block to show (first row of a day); undefined on the day's other rows. */
+  day?: Date | null
+  /** First row of a new day after another day: a stronger line above. */
+  dayStart: boolean
+  rowRef?: Ref<HTMLLIElement>
   onOpen: (input: MouseEvent<HTMLElement> | KeyboardEvent<HTMLElement>) => void
   onToggle: () => void
   onTomorrow?: () => void
   onApplied?: () => void
 }) {
   const { event, deadline } = item
-  const when = whenLabel(item, now, tab)
+  const time = rowTime(item, now, tab)
   const label = event ? eventAriaLabel(event) : deadline ? deadlineAriaLabel(deadline, item.overdue) : `${TASK_KIND_LABEL[item.kind]}, chưa có hạn, ${item.title}, ${item.company ?? ''}`
   const done = item.completed || item.leaving
   const joinUrl = meetingUrl(event)
   const canMove = !!onTomorrow && item.kind !== 'interview' && !done
-  return <li className={`task-list-row ${item.kind} ${eventColorClass(event?.color)} ${done ? 'completed' : ''} ${item.leaving ? 'leaving' : ''} ${item.overdue ? 'overdue' : ''} ${item.start ? '' : 'undated'}`}>
+  const { tag, text } = splitTitleTag(item.title)
+  const note = noteExcerpt(event?.note ?? event?.task?.note)
+  const kindLabel = item.kind === 'interview' || item.kind === 'deadline' ? TASK_KIND_LABEL[item.kind] : ''
+  const sub = [kindLabel, item.company, note].filter(Boolean)
+  // Phones drop the time column: the sub-line opens with the time, or with how late it is.
+  const mobileTime = time.late ? time.secondary : time.primary !== 'Chưa có hạn' ? time.primary : ''
+  return <li ref={rowRef} className={`task-list-row ${item.kind} ${done ? 'completed' : ''} ${item.leaving ? 'leaving' : ''} ${item.overdue ? 'overdue' : ''} ${item.start ? '' : 'undated'} ${dayStart ? 'day-start' : ''}`}>
+    <span className="task-day">{day !== undefined && <DayBadge day={day} now={now} overdue={item.overdue} />}</span>
     {item.checkEvent
       ? <button
         type="button"
@@ -207,23 +253,25 @@ function TaskListRow({ item, now, tab, onOpen, onToggle, onTomorrow, onApplied }
         title={done ? 'Mở lại' : 'Đánh dấu hoàn thành'}
         onClick={onToggle}
       >
-        <span className="calendar-check-box" aria-hidden="true">{done && <Check size={11} strokeWidth={3} />}</span>
+        <span className="calendar-check-box" aria-hidden="true">{done && <Check size={12} strokeWidth={3} />}</span>
       </button>
-      : <span className="task-list-lead" title={TASK_KIND_LABEL[item.kind]} aria-hidden="true">{item.kind === 'interview' ? <Video size={14} strokeWidth={2.25} /> : <Flag size={14} strokeWidth={2.25} />}</span>}
+      : <span className="task-list-lead" title={TASK_KIND_LABEL[item.kind]} aria-hidden="true">{item.kind === 'interview' ? <Video size={15} strokeWidth={2.25} /> : <Flag size={15} strokeWidth={2.25} />}</span>}
     <div className="task-list-face" role="button" tabIndex={0} aria-label={label} onClick={onOpen} onKeyDown={onOpen}>
-      <span className="task-list-when">
-        <span className="task-list-when-primary">{when.primary}</span>
-        {when.secondary && <span>{when.secondary}</span>}
+      <span className="task-row-main">
+        <span className="task-row-title">
+          {tag && <span className="task-row-tag">{tag}</span>}
+          <strong>{text}</strong>
+        </span>
+        {(sub.length > 0 || mobileTime) && <small className="task-row-sub">
+          {mobileTime && <span className={`task-row-sub-time ${time.late ? 'late' : ''}`}>{mobileTime}</span>}
+          {sub.length > 0 && <span>{sub.join(' · ')}</span>}
+        </small>}
       </span>
-      <span className="task-list-copy">
-        <strong>{item.title}</strong>
-        {item.company && <small className="task-list-company">{item.company}</small>}
-        <small className="task-list-meta" aria-hidden="true">
-          <span className="task-list-when-primary">{when.primary}</span>
-          {[when.secondary, item.company].filter(Boolean).map(text => <span key={text}> · {text}</span>)}
-        </small>
+      <span className="task-row-time">
+        <span>{time.primary}</span>
+        {time.secondary && <span className={time.late ? 'late' : ''}>{time.secondary}</span>}
+        {!item.start && !done && <span className="task-list-open-hint">Mở đơn <ArrowRight size={13} aria-hidden="true" /></span>}
       </span>
-      {!item.start && !done && <span className="task-list-open-hint" aria-hidden="true">Mở đơn <ArrowRight size={14} /></span>}
     </div>
     {(canMove || joinUrl || onApplied || item.event || item.deadline) && <div className="task-list-actions">
       {joinUrl && !item.past && <a className="secondary compact" href={joinUrl} target="_blank" rel="noopener noreferrer"><Video size={15} aria-hidden="true" /> Tham gia</a>}

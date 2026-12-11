@@ -30,52 +30,101 @@
 .task-list-row.completed { --kind-fg: var(--text-subtle); --kind-bg: var(--bg); --kind-line: var(--line-strong); }
 .task-kind-chip .calendar-legend-dot { background: var(--kind-line); }
 
-/* -- Rows -- */
+/* -- Today card: progress of today's tasks and the next open item -- */
+.today-summary { margin-bottom: 12px; padding: 16px 18px 16px 20px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; gap: 20px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); }
+.today-summary p { margin: 0; }
+.today-summary-date { color: var(--text-subtle); font-size: var(--fs-sm); }
+.today-summary-status { margin-top: 3px !important; color: var(--text); font-size: var(--fs-lg); font-weight: 600; font-variant-numeric: tabular-nums; }
+.today-summary-bar { height: 6px; margin-top: 10px; max-width: 280px; overflow: hidden; border-radius: var(--r-pill); background: var(--bg); }
+.today-summary-bar span { display: block; height: 100%; border-radius: inherit; background: var(--accent); transition: width .4s cubic-bezier(.2, .8, .2, 1); }
+.today-summary-next {
+  min-width: 0; padding: 11px 14px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 3px 12px;
+  border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface-subtle); color: var(--text); font: inherit; text-align: left; cursor: pointer;
+  transition: border-color .15s ease, background-color .15s ease;
+}
+.today-summary-next:hover { border-color: var(--line-strong); }
+.today-summary-next-label { grid-column: 1; color: var(--text-subtle); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+.today-summary-next-title { grid-column: 1; min-width: 0; display: flex; align-items: center; gap: 7px; font-size: var(--fs-base); font-weight: 500; }
+.today-summary-next-title > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.today-summary-next-arrow { grid-column: 2; grid-row: 1 / 3; color: var(--text-subtle); }
+.today-summary-next:hover .today-summary-next-arrow { color: var(--accent); }
+
+/* -- Rows: an agenda. The day block sits on the first row of each day; the day's other rows leave that column empty. -- */
 .task-list { margin: 0; padding: 0; list-style: none; }
-.task-list-row { position: relative; min-height: 60px; display: flex; align-items: center; border-bottom: 1px solid var(--line); transition: opacity .3s ease; }
-.task-list-row:last-child { border-bottom: 0; }
+.task-list-row { position: relative; display: flex; align-items: flex-start; transition: opacity .3s ease; }
+/* Rows of one day are split by a line that starts after the day column; a new day gets a full-width line. */
+.task-list-row + .task-list-row::before { content: ''; position: absolute; top: 0; left: 64px; right: 0; height: 1px; background: var(--line); }
+.task-list-row.day-start::before { left: 0 !important; }
 .task-list-row.leaving { opacity: .55; }
-/* The list stays neutral: kind shows through the icon shape, not a colour per row. Only "Trễ …" keeps red. */
-.task-list-lead { width: 48px; height: 60px; flex: none; display: grid; place-items: center; color: var(--text-subtle); }
+
+.task-day { width: 64px; flex: none; align-self: stretch; padding: 10px 0 10px 12px; }
+.task-day-badge { width: 48px; padding: 6px 0 5px; display: flex; flex-direction: column; align-items: center; gap: 1px; border-radius: 10px; color: var(--text); line-height: 1; }
+.task-day-badge b { font-size: 21px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.3px; }
+.task-day-badge small { margin-top: 2px; color: var(--text-subtle); font-size: 11px; font-weight: 500; white-space: nowrap; }
+.task-day-badge .task-day-month { margin-top: 1px; font-size: 10px; font-weight: 400; }
+.task-day-badge.today { background: var(--accent-soft); color: var(--accent); }
+.task-day-badge.today small { color: var(--accent); font-size: 10px; }
+.task-day-badge.overdue b { color: var(--danger); }
+.task-day-badge.undated b { color: var(--text-subtle); font-weight: 400; }
+.task-day-badge.undated small { font-size: 10px; }
+
+/* The kind shows through the lead's shape (tick, camera, flag), not a colour per row. */
+.task-list-lead { width: 40px; height: 64px; flex: none; display: grid; place-items: center; color: var(--text-subtle); }
 .task-list-row .calendar-check { border-radius: 0; color: var(--text-subtle); }
 .task-list-row .calendar-check:hover { color: var(--accent); }
-/* A bigger tick than the calendar chips': this is where work gets ticked off. */
-.task-list-row .calendar-check-box { width: 18px; height: 18px; border-width: 2px; }
+.task-list-row .calendar-check-box { width: 19px; height: 19px; border-width: 2px; }
+/* Ticking off: the box fills with the accent and pops, then the title is struck through from the left. */
+@keyframes check-pop { 0% { transform: scale(.7); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+.task-list-row.leaving .calendar-check-box { border-color: var(--accent); background: var(--accent); color: var(--bg); animation: check-pop .22s ease-out; }
+
 .task-list-face {
-  flex: 1; min-width: 0; min-height: 60px; padding: 8px 16px 8px 2px;
+  flex: 1; min-width: 0; min-height: 64px; padding: 11px 16px 11px 4px;
   display: flex; align-items: center; gap: 16px; color: var(--text); cursor: pointer;
   transition: background-color .15s ease;
 }
 .task-list-row:hover .task-list-face { background: var(--surface-subtle); }
 .task-list-face:focus-visible { outline-offset: -2px; }
-.task-list-when { width: 124px; flex: none; display: flex; flex-direction: column; gap: 2px; color: var(--text-subtle); font-size: var(--fs-xs); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.task-list-when-primary { color: var(--text); font-weight: 600; }
-.task-list-row.overdue .task-list-when-primary { color: var(--danger); }
-.task-list-row.undated .task-list-when-primary { color: var(--text-subtle); font-weight: 500; }
-.task-list-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.task-list-copy strong, .task-list-copy small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.task-list-copy strong { font-size: var(--fs-base); font-weight: 500; }
-.task-list-copy small { color: var(--text-subtle); font-size: var(--fs-xs); }
-.task-list-meta { display: none; }
-.task-list-row.completed .task-list-copy strong { color: var(--text-subtle); text-decoration: line-through; }
-.task-list-open-hint { flex: none; display: inline-flex; align-items: center; gap: 4px; color: var(--text-subtle); font-size: var(--fs-xs); font-weight: 500; }
+.task-row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.task-row-title { min-width: 0; display: flex; align-items: center; gap: 8px; }
+.task-row-title strong {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 500; line-height: 1.4;
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 55% / 0 1.5px; transition: background-size .35s ease, color .2s ease;
+}
+.task-list-row.completed .task-row-title strong { color: var(--text-subtle); background-size: 100% 1.5px; }
+.task-row-tag {
+  flex: none; padding: 2px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-subtle);
+  color: var(--text-muted); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; font-weight: 500; line-height: 1.3;
+}
+.task-list-row.completed .task-row-tag { color: var(--text-subtle); }
+.task-row-sub { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-subtle); font-size: var(--fs-sm); }
+.task-row-sub-time { display: none; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.task-row-sub-time.late { color: var(--danger); font-weight: 600; }
+.task-row-time { width: 112px; flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; color: var(--text-subtle); font-size: var(--fs-xs); white-space: nowrap; font-variant-numeric: tabular-nums; text-align: right; }
+.task-row-time > span:first-child { color: var(--text); font-size: var(--fs-sm); font-weight: 500; }
+.task-list-row.completed .task-row-time > span:first-child, .task-list-row.undated .task-row-time > span:first-child { color: var(--text-subtle); }
+.task-row-time .late { color: var(--danger); font-weight: 600; }
+.task-list-open-hint { display: inline-flex; align-items: center; gap: 4px; color: var(--text-subtle); font-weight: 500; }
 
-/* The next step on a row: on hover or keyboard focus (always there on touch screens). */
-.task-list-actions { position: absolute; top: 50%; right: 12px; display: none; align-items: center; gap: 6px; transform: translateY(-50%); }
+/* 'Hôm nay' in 'Tất cả' when today has nothing: a thin row with today's block. */
+.task-day-empty { position: relative; display: flex; align-items: center; gap: 12px; padding-right: 16px; color: var(--text-subtle); font-size: var(--fs-sm); }
+.task-day-empty::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: var(--line); }
+.task-day-empty .task-day-badge { margin: 10px 0 10px 12px; }
+
+/* The next step on a row: on hover or keyboard focus (always there on touch screens), over the time column. */
+.task-list-actions { position: absolute; top: 32px; right: 12px; display: none; align-items: center; gap: 6px; transform: translateY(-50%); }
 .task-list-row:hover .task-list-actions, .task-list-row:focus-within .task-list-actions { display: flex; }
-.task-list-row:hover .task-list-open-hint, .task-list-row:focus-within .task-list-open-hint { visibility: hidden; }
+.task-list-row:hover .task-row-time, .task-list-row:focus-within .task-row-time { visibility: hidden; }
 .task-list-actions .secondary.compact { min-height: 32px; padding: 0 11px; display: inline-flex; align-items: center; gap: 6px; background: var(--surface); font-size: var(--fs-sm); text-decoration: none; white-space: nowrap; }
 .task-list-actions .icon-button { width: 32px; height: 32px; background: var(--surface); color: var(--text-muted); }
 .task-list-actions .icon-button:hover { color: var(--text); }
 
-/* Section lines inside the list: the pinned 'Quá hạn' block, 'Sắp tới' after it, and 'Hôm nay' in 'Tất cả'. */
+/* Section lines inside the list: the pinned 'Quá hạn' block and 'Sắp tới' after it. */
 .task-list-heading { min-height: 40px; padding: 6px 14px 6px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); background: var(--surface-subtle); color: var(--text-muted); font-size: var(--fs-sm); font-weight: 600; }
+.task-list-row + .task-list-heading { border-top: 1px solid var(--line); }
 .task-list-heading > span { display: inline-flex; align-items: center; gap: 7px; }
 .task-list-heading.overdue { color: var(--danger); }
 .task-list-heading.overdue .count-pill { background: var(--danger-soft); color: var(--danger); }
 .task-list-heading .text-button { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-sm); }
-.task-list-today { position: relative; height: 0; border-top: 2px solid var(--danger); list-style: none; }
-.task-list-today span { position: absolute; top: -10px; left: 14px; padding: 1px 8px; border-radius: var(--r-pill); background: var(--danger); color: var(--on-ink); font-size: var(--fs-xs); font-weight: 600; }
 
 /* -- Empty state with its way out -- */
 .tasks-empty { padding: 40px 20px; display: grid; justify-items: center; gap: 12px; color: var(--text-subtle); text-align: center; }
@@ -92,8 +141,9 @@
 }
 
 @media (hover: none) {
-  .task-list-actions { position: static; display: flex; margin-right: 10px; transform: none; }
+  .task-list-actions { position: static; display: flex; align-self: center; margin-right: 10px; transform: none; }
   .task-list-actions .secondary.compact { display: none; }
+  .task-list-row:focus-within .task-row-time { visibility: visible; }
 }
 
 @media (max-width: 580px) {
@@ -108,11 +158,18 @@
   .kind-filter-value { overflow: hidden; text-overflow: ellipsis; }
   .kind-filter-menu { right: auto; left: 0; }
   .tasks-toolbar-controls .select-prefix { display: none; }
-  /* Rows: the title on top, then 'Hôm nay · 14:00–15:00 · Công ty' under it. */
-  .task-list-when, .task-list-company, .task-list-open-hint { display: none; }
-  .task-list-meta { display: block; }
+  /* Rows: the title on top, then '09:00–15:00 · Công ty' under it; the time column goes. */
+  .today-summary { grid-template-columns: 1fr; gap: 14px; padding: 15px 16px; }
+  .today-summary-bar { max-width: none; }
+  .task-day { width: 56px; padding-left: 8px; }
+  .task-list-row + .task-list-row::before { left: 56px; }
+  .task-row-time { display: none; }
+  .task-row-sub-time { display: inline; }
+  .task-row-sub-time + span::before { content: ' · '; }
+  .task-row-title strong { font-size: var(--fs-base); }
+  .task-list-lead { width: 34px; }
   .task-list-face { padding-right: 8px; }
-  .task-list-actions { display: flex; position: static; margin-right: 6px; transform: none; }
+  .task-list-actions { display: flex; position: static; align-self: center; margin-right: 6px; transform: none; }
   .task-list-actions .secondary.compact { display: none; }
   .task-list-heading { padding-left: 16px; padding-right: 8px; }
   .tasks-fab {
