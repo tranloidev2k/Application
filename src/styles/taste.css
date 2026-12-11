@@ -103,37 +103,40 @@ body { background: var(--bg); color: var(--text); font-family: var(--font-sans);
   --on-ink: #111214;
   --nav-active: #24252a;
   --accent: #4fb8ab;
-  --accent-soft: #15302d;
   --focus: #4fb8ab;
   --focus-ring: 0 0 0 3px rgba(79, 184, 171, .3);
-  --danger: #f87171;   --danger-soft: #3a1a1a;
-  --warning: #fbbf24;  --warning-soft: #33280f;
-  --success: #4ade80;  --success-soft: #12301d;
+  /* Hue families share one OKLCH recipe, keyed to the brand teal (L .72, C .1): text tint L .86 C .08,
+     fill L .28 C .045, border L .38 C .07, mark/icon L .72 C .13 (amber .77 so it reads as amber, not brown).
+     Same lightness and chroma, only hue changes: that is what keeps the kinds and statuses in one key. */
+  --danger: #eb827b;   --danger-soft: #3c201d;
+  --warning: #e4a74a;  --warning-soft: #36250d;
+  --success: #62bb78;  --success-soft: #172f1d;
+  --accent-soft: #06302b;
   --accent-on-ink: #1b6e66;
   --success-on-ink: #166534;
   --shadow-lg: 0 18px 48px rgba(0, 0, 0, .55);
 
-  --status-saved-fg: #c4c5cb;      --status-saved-bg: #26272c;      --status-saved-border: #3a3b41;
-  --status-applied-fg: #93b4fd;    --status-applied-bg: #172238;    --status-applied-border: #2a3d63;
-  --status-screening-fg: #fbbf24;  --status-screening-bg: #33280f;  --status-screening-border: #5a4413;
-  --status-interview-fg: #c4b5fd;  --status-interview-bg: #251d3d;  --status-interview-border: #3f3266;
-  --status-offer-fg: #6ee7b7;      --status-offer-bg: #12302a;      --status-offer-border: #1f5246;
-  --status-rejected-fg: #fda4af;   --status-rejected-bg: #36171d;   --status-rejected-border: #5c2631;
+  --status-saved-fg: #cfd1d5;  --status-saved-bg: #252629;  --status-saved-border: #414247;
+  --status-applied-fg: #afd5fe;  --status-applied-bg: #172a3e;  --status-applied-border: #234566;
+  --status-screening-fg: #f0ca96;  --status-screening-bg: #36250d;  --status-screening-border: #583c10;
+  --status-interview-fg: #d4c8fe;  --status-interview-bg: #2a243d;  --status-interview-border: #453a64;
+  --status-offer-fg: #ace0b6;  --status-offer-bg: #172f1d;  --status-offer-border: #244d2e;
+  --status-rejected-fg: #fabcd8;  --status-rejected-bg: #391f2c;  --status-rejected-border: #5e3248;
   --status-withdrawn-fg: #9a9ba2;  --status-withdrawn-bg: #212226;  --status-withdrawn-border: #3a3b41;
 
-  --event-task-fg: #86efac;       --event-task-bg: #14301f;       --event-task-line: #22c55e;
-  --event-interview-fg: #c4b5fd;  --event-interview-bg: #261e40;  --event-interview-line: #8b5cf6;
-  --event-personal-fg: #a5c8f0;   --event-personal-bg: #172a40;   --event-personal-line: #4f8fd1;
-  --event-deadline-fg: #fcd34d;   --event-deadline-bg: #33280f;   --event-deadline-line: #d97706;
-  --event-overdue-fg: #fca5a5;    --event-overdue-bg: #3a1a1a;    --event-overdue-line: #ef4444;
-  --event-color-blue-fg: #a5c8f0;    --event-color-blue-bg: #172a40;    --event-color-blue-border: #4f8fd1;
-  --event-color-green-fg: #86efac;   --event-color-green-bg: #14301f;   --event-color-green-border: #22c55e;
-  --event-color-amber-fg: #fcd34d;   --event-color-amber-bg: #33280f;   --event-color-amber-border: #d97706;
-  --event-color-red-fg: #fca5a5;     --event-color-red-bg: #3a1a1a;     --event-color-red-border: #ef4444;
-  --event-color-violet-fg: #c4b5fd;  --event-color-violet-bg: #261e40;  --event-color-violet-border: #8b5cf6;
-  --event-color-pink-fg: #f9a8d4;    --event-color-pink-bg: #3a1a2c;    --event-color-pink-border: #ec4899;
-  --event-color-teal-fg: #5eead4;    --event-color-teal-bg: #11302d;    --event-color-teal-border: #14b8a6;
-  --event-color-gray-fg: #d4d4d8;    --event-color-gray-bg: #2a2b30;    --event-color-gray-border: #8a8b92;
+  --event-task-fg: #ace0b6;  --event-task-bg: #172f1d;  --event-task-line: #62bb78;
+  --event-interview-fg: #d4c8fe;  --event-interview-bg: #2a243d;  --event-interview-line: #ab93ed;
+  --event-personal-fg: #afd5fe;  --event-personal-bg: #172a3e;  --event-personal-line: #60aaf3;
+  --event-deadline-fg: #f0ca96;  --event-deadline-bg: #36250d;  --event-deadline-line: #e4a74a;
+  --event-overdue-fg: #febfb9;  --event-overdue-bg: #3c201d;  --event-overdue-line: #eb827b;
+  --event-color-blue-fg: #afd5fe;  --event-color-blue-bg: #172a3e;  --event-color-blue-border: #60aaf3;
+  --event-color-green-fg: #ace0b6;  --event-color-green-bg: #172f1d;  --event-color-green-border: #62bb78;
+  --event-color-amber-fg: #f0ca96;  --event-color-amber-bg: #36250d;  --event-color-amber-border: #e4a74a;
+  --event-color-red-fg: #febfb9;  --event-color-red-bg: #3c201d;  --event-color-red-border: #eb827b;
+  --event-color-violet-fg: #d4c8fe;  --event-color-violet-bg: #2a243d;  --event-color-violet-border: #ab93ed;
+  --event-color-pink-fg: #fabcd8;  --event-color-pink-bg: #391f2c;  --event-color-pink-border: #e181b0;
+  --event-color-teal-fg: #93e3d7;  --event-color-teal-bg: #06302b;  --event-color-teal-border: #4fb8ab;
+  --event-color-gray-fg: #cfd1d5;  --event-color-gray-bg: #252629;  --event-color-gray-border: #8d8f94;
 }
 /* Light-only literals elsewhere */
 .topbar { background: var(--bg); }
@@ -146,7 +149,7 @@ body { background: var(--bg); color: var(--text); font-family: var(--font-sans);
 .board-card:hover { box-shadow: none; }
 .week-column.today, .calendar-day.today { background: rgba(255, 255, 255, .025); }
 .skeleton { background-color: var(--line); }
-.monogram { background: hsl(var(--mono-h) 35% 22%); color: hsl(var(--mono-h) 70% 82%); }
+.monogram { background: oklch(.3 .05 var(--mono-h)); color: oklch(.86 .08 var(--mono-h)); }
 /* Short events also carry .compact: they must keep their real height, not the compact button's 36px minimum,
    or they overlap the next event. */
 .week-event.compact { min-height: 0; padding-top: 1px; padding-bottom: 1px; }

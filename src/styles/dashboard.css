@@ -126,7 +126,7 @@
 
 /* -- Tasks per week: stacked columns (done / open / overdue) in the status colours, validated on the dark surface.
       Columns <= 24px with a 4px rounded cap, square at the baseline, 2px surface gaps between segments. -- */
-.task-weeks, .week-donut { --tw-done: #0aac23; --tw-open: #338ced; --tw-overdue: #dc3c3d; }
+.task-weeks, .week-donut { --tw-done: #4ab669; --tw-open: #3f90dd; --tw-overdue: #bd3838; }
 .task-weeks { padding-bottom: 18px; }
 .task-weeks .panel-head .text-button { flex: none; }
 .task-weeks-legend { margin: 0; padding: 0 22px 12px; display: flex; flex-wrap: wrap; gap: 6px 18px; list-style: none; color: var(--text-muted); font-size: var(--fs-sm); }
@@ -210,10 +210,10 @@
 .heatmap-weekday { grid-column: 1; align-self: center; color: var(--text-subtle); font-size: 10.5px; line-height: 0; }
 .heatmap-cell { display: block; width: 100%; aspect-ratio: 1; border-radius: 2px; background: var(--hm-fill); }
 .heatmap-cell.level-0 { --hm-fill: color-mix(in srgb, var(--text) 7%, transparent); }
-.heatmap-cell.level-1 { --hm-fill: #166b29; }
-.heatmap-cell.level-2 { --hm-fill: #0a9122; }
-.heatmap-cell.level-3 { --hm-fill: #2fbf46; }
-.heatmap-cell.level-4 { --hm-fill: #7ee893; }
+.heatmap-cell.level-1 { --hm-fill: #1c5f31; }
+.heatmap-cell.level-2 { --hm-fill: #2b8748; }
+.heatmap-cell.level-3 { --hm-fill: #4ab669; }
+.heatmap-cell.level-4 { --hm-fill: #9bdda8; }
 .heatmap-cell.future { --hm-fill: transparent; }
 .heatmap .heatmap-cell:not(.future):hover, .heatmap-cell.active { outline: 1px solid var(--text-muted); outline-offset: 1px; }
 .heatmap-cell:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
