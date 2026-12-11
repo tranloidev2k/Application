@@ -40,7 +40,7 @@
 .next-card-action {
   position: relative; z-index: 1; min-height: 32px; margin-top: 10px; padding: 0 11px;
   display: inline-flex; align-items: center; gap: 6px;
-  border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--text);
+  border: 1px solid var(--line-strong); border-radius: var(--r-md); background: var(--surface); color: var(--text);
   font-size: var(--fs-sm); font-weight: 600; text-decoration: none;
   transition: background-color .15s ease, border-color .15s ease;
 }
@@ -109,7 +109,7 @@
 .task-row-copy strong { font-size: 15px; font-weight: 500; }
 .task-row-copy small { margin-top: 2px; color: var(--text-subtle); font-size: var(--fs-sm); }
 .task-row-link > em { color: var(--text-muted); font-size: var(--fs-sm); font-style: normal; font-weight: 500; white-space: nowrap; }
-.task-tag { padding: 1px 7px; display: inline-block; border-radius: var(--r-pill); background: var(--event-personal-bg); color: var(--event-personal-fg); font-size: var(--fs-xs); font-weight: 600; }
+.task-tag { padding: 1px 7px; display: inline-block; border-radius: var(--r-sm); background: var(--event-personal-bg); color: var(--event-personal-fg); font-size: var(--fs-xs); font-weight: 600; }
 
 /* Ghost row: a quiet dashed affordance at the foot of a panel. */
 .ghost-row {
@@ -249,7 +249,7 @@ a.pipeline-step-body:hover { background: var(--surface-subtle); }
 
 /* -- First run and setup checklist -- */
 .getting-started { padding: 28px; display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; gap: 32px; }
-.getting-started-icon { width: 44px; height: 44px; margin-bottom: 14px; display: grid; place-items: center; border-radius: 12px; background: var(--accent-soft); color: var(--accent); }
+.getting-started-icon { width: 44px; height: 44px; margin-bottom: 14px; display: grid; place-items: center; border-radius: var(--r-md); background: var(--accent-soft); color: var(--accent); }
 .getting-started h2 { margin: 0 0 8px; font-size: var(--fs-xl); letter-spacing: -.3px; }
 .getting-started-intro p { margin: 0; color: var(--text-muted); font-size: 15px; line-height: 1.55; }
 .setup-steps { margin: 0; padding: 0; display: grid; gap: 10px; list-style: none; }

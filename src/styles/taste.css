@@ -13,9 +13,9 @@ body { background: var(--bg); color: var(--text); font-family: var(--font-sans);
 .topbar { background: var(--bg); border-bottom: 0; backdrop-filter: none; }
 @media (min-width: 851px) {
   .app-main { padding-right: 8px; padding-bottom: 8px; }
-  .app-main > main { min-height: calc(100vh - 80px); background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
+  .app-main > main { min-height: calc(100vh - 80px); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-xl); }
 }
-.logo-mark { box-shadow: none; background: var(--accent); border-radius: 10px; }
+.logo-mark { box-shadow: none; background: var(--accent); border-radius: var(--r-md); }
 .nav-item { color: var(--text-muted); }
 .nav-item:hover { background: var(--line); }
 .nav-item.active { background: var(--nav-active); }
@@ -25,14 +25,14 @@ body { background: var(--bg); color: var(--text); font-family: var(--font-sans);
 /* -- Titles: app titles are 24px; the greeting is the one serif moment -- */
 .page-header h1 { font-size: 24px; font-weight: 500; letter-spacing: -.3px; line-height: 1.25; }
 .form-page .page-header h1 { font-size: 24px; letter-spacing: -.3px; }
-.dashboard-greeting h1 { font-family: var(--font-display); font-size: 48px; font-weight: 400; letter-spacing: -.5px; line-height: 1.05; }
+.dashboard-greeting h1 { font-family: var(--font-sans); font-size: 32px; font-weight: 600; letter-spacing: -.6px; line-height: 1.15; }
 .calendar-navigation h1 { font-size: 22px; font-weight: 500; letter-spacing: -.3px; }
 
 /* -- Controls: flat, one fill, fully round -- */
-.primary, .secondary, .danger-button { border-radius: var(--r-pill); box-shadow: none; font-weight: 500; }
+.primary, .secondary, .danger-button { border-radius: var(--r-md); box-shadow: none; font-weight: 500; }
 .primary:hover { transform: none; }
 .compact { min-height: 36px; }
-.field input, .field select, .field textarea, .search-box, .select-control { border-radius: 10px; }
+.field input, .field select, .field textarea, .search-box, .select-control { border-radius: var(--r-md); }
 
 /* -- Surfaces: flat panels on a tone step, no shadow at rest -- */
 .panel, .table-panel, .next-card, .board-card, .calendar-shell { box-shadow: none; }
@@ -79,7 +79,7 @@ body { background: var(--bg); color: var(--text); font-family: var(--font-sans);
 .task-group-title { text-transform: none; letter-spacing: 0; font-size: var(--fs-sm); }
 /* The calendar is the sheet's content, not a card on a grey band */
 .calendar-page { background: transparent; padding: 0; }
-.calendar-shell { border: 0; border-radius: 16px; }
+.calendar-shell { border: 0; border-radius: var(--r-lg); }
 @media (max-width: 850px) { .calendar-page { padding: 12px 16px; } }
 /* Week blocks: a flat tinted fill, no side border */
 .week-event, .week-event.event-color:not(.completed) { border-left: 0; padding-left: 8px; }
@@ -89,29 +89,31 @@ body { background: var(--bg); color: var(--text); font-family: var(--font-sans);
 /* ==== Dark theme ======================================================== */
 :root {
   color-scheme: dark;
-  --bg: #111214;            /* the frame */
-  --surface: #1a1b1e;       /* the sheet and panels */
-  --surface-subtle: #212226;
-  --line: #2c2d32;
-  --line-strong: #3a3b41;
-  --border-input: #55565d;
-  --text: #ececee;
-  --text-muted: #b4b5bb;
-  --text-subtle: #9a9ba2;
+  /* Cool neutral greys, no warm cast; colour is kept for meaning (accent, late, status dots). */
+  --bg: #0a0a0b;            /* the frame */
+  --surface: #111113;       /* the sheet and panels */
+  --surface-subtle: #18181b;
+  --line: #232326;
+  --line-strong: #2e2e33;
+  --border-input: #3f3f46;
+  --text: #ededef;
+  --text-muted: #a1a1aa;
+  --text-subtle: #86868f;   /* 4.9:1 on --surface-subtle */
   --ink: #ececee;           /* primary buttons: light fill, dark text */
   --ink-hover: #ffffff;
-  --on-ink: #111214;
-  --nav-active: #24252a;
+  --on-ink: #0a0a0b;
+  --nav-active: #1c1c1f;
   --accent: #4fb8ab;
   --focus: #4fb8ab;
-  --focus-ring: 0 0 0 3px rgba(79, 184, 171, .3);
+  --focus-ring: 0 0 0 2px rgba(79, 184, 171, .45);
   /* Hue families share one OKLCH recipe, keyed to the brand teal (L .72, C .1): text tint L .86 C .08,
      fill L .28 C .045, border L .38 C .07, mark/icon L .72 C .13 (amber .77 so it reads as amber, not brown).
      Same lightness and chroma, only hue changes: that is what keeps the kinds and statuses in one key. */
-  --danger: #eb827b;   --danger-soft: #3c201d;
-  --warning: #e4a74a;  --warning-soft: #36250d;
-  --success: #62bb78;  --success-soft: #172f1d;
-  --accent-soft: #06302b;
+  /* The -soft fills are neutral: the hue lives in the icon or text on top, not in a tinted block. */
+  --danger: #eb827b;   --danger-soft: #1c1c1f;
+  --warning: #e4a74a;  --warning-soft: #1c1c1f;
+  --success: #62bb78;  --success-soft: #1c1c1f;
+  --accent-soft: #1c1c1f;
   --accent-on-ink: #1b6e66;
   --success-on-ink: #166534;
   --shadow-lg: 0 18px 48px rgba(0, 0, 0, .55);
@@ -124,32 +126,32 @@ body { background: var(--bg); color: var(--text); font-family: var(--font-sans);
   --status-rejected-fg: #fabcd8;  --status-rejected-bg: #391f2c;  --status-rejected-border: #5e3248;
   --status-withdrawn-fg: #9a9ba2;  --status-withdrawn-bg: #212226;  --status-withdrawn-border: #3a3b41;
 
-  --event-task-fg: #ace0b6;  --event-task-bg: #172f1d;  --event-task-line: #62bb78;
-  --event-interview-fg: #d4c8fe;  --event-interview-bg: #2a243d;  --event-interview-line: #ab93ed;
-  --event-personal-fg: #afd5fe;  --event-personal-bg: #172a3e;  --event-personal-line: #60aaf3;
-  --event-deadline-fg: #f0ca96;  --event-deadline-bg: #36250d;  --event-deadline-line: #e4a74a;
-  --event-overdue-fg: #febfb9;  --event-overdue-bg: #3c201d;  --event-overdue-line: #eb827b;
-  --event-color-blue-fg: #afd5fe;  --event-color-blue-bg: #172a3e;  --event-color-blue-border: #60aaf3;
-  --event-color-green-fg: #ace0b6;  --event-color-green-bg: #172f1d;  --event-color-green-border: #62bb78;
-  --event-color-amber-fg: #f0ca96;  --event-color-amber-bg: #36250d;  --event-color-amber-border: #e4a74a;
-  --event-color-red-fg: #febfb9;  --event-color-red-bg: #3c201d;  --event-color-red-border: #eb827b;
-  --event-color-violet-fg: #d4c8fe;  --event-color-violet-bg: #2a243d;  --event-color-violet-border: #ab93ed;
-  --event-color-pink-fg: #fabcd8;  --event-color-pink-bg: #391f2c;  --event-color-pink-border: #e181b0;
-  --event-color-teal-fg: #93e3d7;  --event-color-teal-bg: #06302b;  --event-color-teal-border: #4fb8ab;
-  --event-color-gray-fg: #cfd1d5;  --event-color-gray-bg: #252629;  --event-color-gray-border: #8d8f94;
+  --event-task-fg: #ace0b6;  --event-task-bg: #17261a;  --event-task-line: #62bb78;
+  --event-interview-fg: #d4c8fe;  --event-interview-bg: #231f2f;  --event-interview-line: #ab93ed;
+  --event-personal-fg: #afd5fe;  --event-personal-bg: #162330;  --event-personal-line: #60aaf3;
+  --event-deadline-fg: #f0ca96;  --event-deadline-bg: #2a2011;  --event-deadline-line: #e4a74a;
+  --event-overdue-fg: #febfb9;  --event-overdue-bg: #2f1c1a;  --event-overdue-line: #eb827b;
+  --event-color-blue-fg: #afd5fe;  --event-color-blue-bg: #162330;  --event-color-blue-border: #60aaf3;
+  --event-color-green-fg: #ace0b6;  --event-color-green-bg: #17261a;  --event-color-green-border: #62bb78;
+  --event-color-amber-fg: #f0ca96;  --event-color-amber-bg: #2a2011;  --event-color-amber-border: #e4a74a;
+  --event-color-red-fg: #febfb9;  --event-color-red-bg: #2f1c1a;  --event-color-red-border: #eb827b;
+  --event-color-violet-fg: #d4c8fe;  --event-color-violet-bg: #231f2f;  --event-color-violet-border: #ab93ed;
+  --event-color-pink-fg: #fabcd8;  --event-color-pink-bg: #2d1c24;  --event-color-pink-border: #e181b0;
+  --event-color-teal-fg: #93e3d7;  --event-color-teal-bg: #0f2623;  --event-color-teal-border: #4fb8ab;
+  --event-color-gray-fg: #cfd1d5;  --event-color-gray-bg: #1f1f22;  --event-color-gray-border: #8d8f94;
 }
 /* Light-only literals elsewhere */
 .topbar { background: var(--bg); }
 .week-column.drop-target { background: rgba(255, 255, 255, .04); box-shadow: inset 0 0 0 2px var(--line-strong); }
 .week-event.create-preview { background: var(--accent-soft); }
 .modal-backdrop, .nav-scrim { background: rgba(0, 0, 0, .6); }
-.toast { background: #ececee; color: #111214; }
+.toast { background: #ededef; color: #0a0a0b; }
 .toast-close { color: rgba(17, 18, 20, .6); }
 .toast-action:hover, .toast-close:hover { background: rgba(17, 18, 20, .08); color: #111214; }
 .board-card:hover { box-shadow: none; }
 .week-column.today, .calendar-day.today { background: rgba(255, 255, 255, .025); }
 .skeleton { background-color: var(--line); }
-.monogram { background: oklch(.3 .05 var(--mono-h)); color: oklch(.86 .08 var(--mono-h)); }
+.monogram { background: var(--surface-subtle); color: var(--text-muted); box-shadow: inset 0 0 0 1px var(--line); }
 /* Short events also carry .compact: they must keep their real height, not the compact button's 36px minimum,
    or they overlap the next event. */
 .week-event.compact { min-height: 0; padding-top: 1px; padding-bottom: 1px; }

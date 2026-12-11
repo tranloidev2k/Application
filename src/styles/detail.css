@@ -80,7 +80,7 @@
 .timeline-copy strong { font-size: var(--fs-base); font-weight: 500; }
 .timeline-copy time { color: var(--text-subtle); font-size: var(--fs-xs); white-space: nowrap; }
 .timeline-detail { margin: 3px 0 0; color: var(--text-subtle); font-size: var(--fs-sm); line-height: 1.5; overflow-wrap: anywhere; }
-.timeline-note p { margin: 7px 0 0; padding: 10px 44px 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-subtle); color: var(--text-muted); font-size: var(--fs-sm); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.timeline-note p { margin: 7px 0 0; padding: 10px 44px 10px 12px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface-subtle); color: var(--text-muted); font-size: var(--fs-sm); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 .timeline-note { position: relative; }
 .note-delete { position: absolute; top: 11px; right: 4px; width: 32px; height: 32px; opacity: 0; transition: opacity .15s ease, background-color .15s ease, color .15s ease; }
 .timeline-item:hover .note-delete, .note-delete:focus-visible { opacity: 1; }
@@ -93,7 +93,7 @@
 .interview-card, .detail-task { padding: 16px 22px; display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; border-bottom: 1px solid var(--line); }
 .interview-card { align-items: start; }
 .interview-card.cancelled { opacity: .6; }
-.interview-format { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 9px; background: var(--status-interview-bg); color: var(--status-interview-fg); }
+.interview-format { width: 38px; height: 38px; display: grid; place-items: center; border-radius: var(--r-md); background: var(--status-interview-bg); color: var(--status-interview-fg); }
 .interview-format svg { width: 17px; }
 .interview-copy { min-width: 0; display: grid; justify-items: start; }
 .interview-card strong, .detail-task strong { font-size: var(--fs-base); font-weight: 500; }
@@ -106,7 +106,7 @@
 .interview-place { margin: 2px 0 4px; display: flex; align-items: flex-start; gap: 5px; color: var(--text-muted); font-size: var(--fs-sm); overflow-wrap: anywhere; }
 .interview-place svg { flex: none; margin-top: 2px; }
 .join-link { min-height: 32px; margin: 4px 0; padding: 0 11px; gap: 6px; font-size: var(--fs-sm); }
-.cancelled-label { margin-left: 7px; padding: 2px 6px; border-radius: 8px; background: var(--danger-soft); color: var(--danger); font-size: var(--fs-xs); font-weight: 700; }
+.cancelled-label { margin-left: 7px; padding: 2px 6px; border-radius: var(--r-md); background: var(--danger-soft); color: var(--danger); font-size: var(--fs-xs); font-weight: 700; }
 .detail-task { align-items: flex-start; }
 .detail-task.done { opacity: .55; }
 .detail-task.done strong { text-decoration: line-through; }

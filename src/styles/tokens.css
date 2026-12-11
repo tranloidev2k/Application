@@ -66,9 +66,10 @@
   --event-color-gray-fg: #3f3f46;    --event-color-gray-bg: #e4e4e7;    --event-color-gray-border: #71717a;
 
   /* Radius */
-  --r-sm: 6px;
-  --r-md: 12px;
-  --r-lg: 22px;
+  --r-sm: 4px;
+  --r-md: 6px;
+  --r-lg: 8px;
+  --r-xl: 10px;
   --r-pill: 999px;
 
   /* Shadow */

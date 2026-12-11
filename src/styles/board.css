@@ -89,7 +89,7 @@
 .board-card-title:hover { text-decoration: underline; text-underline-offset: 3px; }
 .board-card-company { min-width: 0; display: flex; align-items: center; gap: 8px; color: var(--text-subtle); font-size: var(--fs-sm); }
 .board-card-company > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.board-card .monogram { width: 24px; height: 24px; border-radius: 7px; font-size: var(--fs-xs); }
+.board-card .monogram { width: 24px; height: 24px; border-radius: var(--r-md); font-size: var(--fs-xs); }
 .board-card .next-action { gap: 3px; }
 .board-card-updated { color: var(--text-subtle); font-size: var(--fs-xs); }
 
@@ -105,7 +105,7 @@
 .deadline-chip {
   justify-self: start; max-width: 100%; min-height: 24px; padding: 0 8px;
   display: inline-flex; align-items: center; gap: 5px;
-  border: 1px solid transparent; border-radius: var(--r-pill); background: var(--bg); color: var(--text-muted);
+  border: 1px solid transparent; border-radius: var(--r-md); background: var(--bg); color: var(--text-muted);
   font-size: var(--fs-xs); font-weight: 600; white-space: nowrap;
 }
 .deadline-chip > svg { flex: none; }

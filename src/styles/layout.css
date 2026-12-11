@@ -14,7 +14,7 @@
 .sidebar nav { display: grid; gap: 7px; }
 .sidebar-grow { flex: 1; }
 .logo { display: inline-flex; align-items: center; gap: 10px; border-radius: var(--r-md); color: var(--text); font-family: var(--font-sans); font-size: 21px; font-weight: 700; letter-spacing: -.6px; text-decoration: none; }
-.logo-mark { width: 34px; height: 34px; border-radius: 11px 11px 11px 4px; background: var(--ink); color: var(--on-ink); display: grid; place-items: center; box-shadow: var(--shadow-md); }
+.logo-mark { width: 34px; height: 34px; border-radius: var(--r-md); background: var(--ink); color: var(--on-ink); display: grid; place-items: center; box-shadow: var(--shadow-md); }
 .sidebar-collapse-button {
   flex: 0 0 auto; width: 40px; height: 40px; padding: 0; place-items: center;
   border: 1px solid transparent; border-radius: var(--r-md); background: transparent; color: var(--text-subtle); cursor: pointer;

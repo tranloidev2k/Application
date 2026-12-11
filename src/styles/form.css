@@ -4,7 +4,7 @@
 .form-page .page-header { margin-bottom: 22px; }
 .form-page .page-header h1 { font-size: clamp(28px, 2.4vw, 34px); letter-spacing: -1px; }
 /* No overflow clipping here: it would stop the sticky .form-actions from sticking to the viewport. */
-.form-page form { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+.form-page form { border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); }
 .form-section { padding: 30px; display: grid; grid-template-columns: 250px 1fr; gap: 28px; border-bottom: 1px solid var(--line); }
 .section-title { display: flex; gap: 13px; }
 .section-title > span { padding-top: 4px; color: var(--ink); font-family: var(--font-sans); font-size: var(--fs-xs); font-weight: 600; }
@@ -15,7 +15,7 @@
 .status-field .field-label { color: var(--text-muted); }
 @media (min-width: 851px) {
   .status-field .status-picker { display: flex; flex-wrap: wrap; gap: 8px; }
-  .status-field .status-choice { min-height: 38px; padding: 0 14px; display: inline-flex; gap: 6px; border-radius: var(--r-pill); }
+  .status-field .status-choice { min-height: 38px; padding: 0 14px; display: inline-flex; gap: 6px; border-radius: var(--r-md); }
 }
 
 /* CV: compact at rest, roomy while writing. */
@@ -26,7 +26,7 @@
 .duplicate-warning {
   padding: 8px 10px;
   display: flex; align-items: center; gap: 8px;
-  border: 1px solid color-mix(in srgb, var(--warning) 22%, transparent); border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--warning) 22%, transparent); border-radius: var(--r-md);
   background: var(--warning-soft); color: var(--warning);
   font-size: var(--fs-sm); font-weight: 500; line-height: 1.4;
 }
@@ -50,7 +50,7 @@
 .form-more-text { flex: 1; min-width: 0; display: grid; gap: 3px; }
 .form-more-text strong { color: var(--text); font-size: 15px; font-weight: 600; }
 .form-more-text small { color: var(--muted); font-size: var(--fs-sm); }
-.form-more-count { flex: none; padding: 3px 9px; border-radius: var(--r-pill); background: var(--bg); color: var(--text-muted); font-size: var(--fs-xs); font-weight: 600; }
+.form-more-count { flex: none; padding: 3px 9px; border-radius: var(--r-sm); background: var(--bg); color: var(--text-muted); font-size: var(--fs-xs); font-weight: 600; }
 .form-more-chevron { flex: none; color: var(--text-subtle); transition: transform .2s ease; }
 .form-more[open] .form-more-chevron { transform: rotate(180deg); }
 .form-more .form-section { border-bottom: 0; }
@@ -60,7 +60,7 @@
   position: sticky; bottom: 0; z-index: 2;
   padding: 16px 30px calc(16px + env(safe-area-inset-bottom));
   display: flex; justify-content: flex-end; align-items: center; gap: 9px;
-  border-top: 1px solid var(--line); border-radius: 0 0 15px 15px;
+  border-top: 1px solid var(--line); border-radius: 0 0 var(--r-lg) var(--r-lg);
   background: var(--surface-subtle);
   box-shadow: 0 -10px 24px -18px rgba(24, 24, 27, .35);
 }
@@ -78,10 +78,10 @@
 }
 
 @media (max-width: 580px) {
-  .form-page form { border-radius: 12px; }
+  .form-page form { border-radius: var(--r-md); }
   .form-section { padding: 22px 17px; }
   .form-more > summary { padding: 16px 17px; }
-  .form-actions { padding: 15px 17px calc(15px + env(safe-area-inset-bottom)); border-radius: 0 0 11px 11px; }
+  .form-actions { padding: 15px 17px calc(15px + env(safe-area-inset-bottom)); border-radius: 0 0 var(--r-lg) var(--r-lg); }
   .form-actions-note { display: none; }
   .form-actions button { flex: 1; }
 }
