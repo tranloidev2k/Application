@@ -7,21 +7,38 @@ import { PersonalTask } from '../types'
 import type { ToastFn, ToastOptions } from '../context/AppDataContext'
 
 /** Personal calendar tasks. `silentLoadError` logs a failed load instead of toasting it (for pages where these tasks are secondary). */
+/** 'loading' is the first load; 'retrying' is a load again after an error, so pages keep showing the error note (with a spinner). */
+export type PersonalTasksStatus = 'loading' | 'ready' | 'error' | 'retrying'
+
 export function usePersonalTasks(toast: ToastFn, silentLoadError = false) {
   const [tasks, setTasks] = useState<PersonalTask[]>([])
+  const [status, setStatus] = useState<PersonalTasksStatus>('loading')
+  const [attempt, setAttempt] = useState(0)
   const latest = useRef(tasks)
   useEffect(() => { latest.current = tasks }, [tasks])
   useEffect(() => {
     let active = true
     ensureAnonymousSession()
       .then(fetchPersonalTasks)
-      .then(remote => { if (active) setTasks(remote) })
+      .then(remote => {
+        if (!active) return
+        setTasks(remote)
+        setStatus('ready')
+      })
       .catch(error => {
         console.error('Loading personal tasks failed', error)
-        if (active && !silentLoadError) toast('Không tải được công việc cá nhân từ database', { tone: 'error' })
+        if (!active) return
+        setStatus('error')
+        if (!silentLoadError) toast('Không tải được công việc cá nhân từ database', { tone: 'error' })
       })
     return () => { active = false }
-  }, [toast, silentLoadError])
+  }, [toast, silentLoadError, attempt])
+
+  // Loads again after a failure; the tasks already shown stay until the new list arrives.
+  const reload = useCallback(() => {
+    setStatus('retrying')
+    setAttempt(value => value + 1)
+  }, [])
 
   // Shows the change immediately and rolls it back if the database rejects it. `successOptions` (e.g. a 'Hoàn tác'
   // action) only go to the success toast; a failure always shows the plain error toast.
@@ -65,5 +82,5 @@ export function usePersonalTasks(toast: ToastFn, silentLoadError = false) {
     return change(latest.current.filter(item => !present.includes(item.id)), () => deletePersonalTasks(present), success)
   }, [change])
 
-  return { tasks, save, remove, addMany, removeMany }
+  return { tasks, status, reload, save, remove, addMany, removeMany }
 }

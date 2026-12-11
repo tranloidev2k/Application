@@ -6,6 +6,7 @@ import { Application } from '../../types'
 import type { ToastFn, UpdateApplicationFn } from '../../context/AppDataContext'
 import { useMinuteClock } from '../../hooks/useMinuteClock'
 import { calendarDateKey } from '../../utils/date'
+import { LoadError } from '../../components/ui/LoadError'
 import { CalendarToolbar } from './CalendarToolbar'
 import {
   anchorBeside, CalendarDeadline, CalendarEvent, calendarStateFromParams, CalendarView, monthGridDays, monthTitle,
@@ -31,7 +32,7 @@ export function CalendarPage({ applications, ready, navigate, updateApplication,
   const [dayList, setDayList] = useState<DayListState | null>(null)
   const now = useMinuteClock()
   const {
-    byDay, deadlinesByDay, openCreate, openCreateOnDay, openEvent, openDeadline, setPopover, toggleTask, moveEvent, overlays,
+    byDay, deadlinesByDay, openCreate, openCreateOnDay, openEvent, openDeadline, setPopover, toggleTask, moveEvent, overlays, personalStatus, reloadPersonal,
   } = useEventOverlays({ applications, now, navigate, updateApplication, toast })
 
   const todayKey = calendarDateKey(now)
@@ -78,7 +79,7 @@ export function CalendarPage({ applications, ready, navigate, updateApplication,
   const monthHandlers = { onCreate: openCreateOnDay, onOpenEvent: openEvent, onOpenDeadline: openDeadline, onToggle: toggleTask, onMore: openDayList }
 
   return <div className="page calendar-page">
-    <section className="calendar-shell" aria-label="Lịch công việc">
+    <section className="calendar-shell" aria-label="Lịch công việc" aria-busy={personalStatus === 'loading'}>
       <CalendarToolbar
         view={view}
         title={title}
@@ -88,6 +89,13 @@ export function CalendarPage({ applications, ready, navigate, updateApplication,
         onView={nextView => setCalendarUrl(nextView, cursor)}
         onAdd={() => openCreate(new Date())}
       />
+      {personalStatus === 'loading' && <div className="calendar-loading-bar" role="status"><span className="sr-only">Đang tải lịch…</span></div>}
+      {(personalStatus === 'error' || personalStatus === 'retrying') && <LoadError
+        className="calendar-load-error"
+        message="Không tải được việc cá nhân."
+        retrying={personalStatus === 'retrying'}
+        onRetry={reloadPersonal}
+      />}
       {view === 'month'
         ? <MonthView cursor={cursor} byDay={byDay} deadlinesByDay={deadlinesByDay} todayKey={todayKey} handlers={monthHandlers} onMove={moveEvent} />
         : <WeekView

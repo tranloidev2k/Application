@@ -6,6 +6,7 @@ import { ArrowRight, CalendarClock, Check, ChevronDown, Flag, ListTodo, MoreHori
 import { Application } from '../../types'
 import type { ToastFn, UpdateApplicationFn } from '../../context/AppDataContext'
 import { PageHeader } from '../../components/layout/PageHeader'
+import { LoadError } from '../../components/ui/LoadError'
 import { useMinuteClock } from '../../hooks/useMinuteClock'
 import { calendarDateKey, calendarDayDiff } from '../../utils/date'
 import { anchorOf, CalendarEvent, deadlineAriaLabel, eventAriaLabel, WEEKDAY_SHORT } from '../calendar/calendarUtils'
@@ -13,6 +14,7 @@ import { useEventOverlays } from '../calendar/useEventOverlays'
 import { useStatusChange } from '../applications/useStatusChange'
 import { KindFilterMenu } from './KindFilterMenu'
 import { listedDay, noteExcerpt, queryTaskItems, rowTime, SORT_OPTIONS, splitTitleTag, TAB_OPTIONS, TASK_KIND_LABEL, TaskListItem, TaskSort, TaskTab, todayIndex, toTaskItems } from './taskListQuery'
+import { TasksListSkeleton } from './TasksSkeleton'
 import { TodaySummary } from './TodaySummary'
 import { useTaskListQuery } from './useTaskListQuery'
 
@@ -69,11 +71,13 @@ export function TasksPage({ applications, ready, navigate, updateApplication, to
   toast: ToastFn
 }) {
   const now = useMinuteClock()
-  const { events, deadlinesByDay, openCreate, openEvent, openDeadline, toggleTask, moveEvent, moveEvents, overlays } = useEventOverlays({ applications, now, navigate, updateApplication, toast })
+  const { events, deadlinesByDay, openCreate, openEvent, openDeadline, toggleTask, moveEvent, moveEvents, overlays, personalStatus, reloadPersonal } = useEventOverlays({ applications, now, navigate, updateApplication, toast })
   const { requestStatusChange, statusModal } = useStatusChange(updateApplication, toast)
   const list = useTaskListQuery()
   const [leaving, setLeaving] = useState<string[]>([])
   const todayRef = useRef<HTMLLIElement>(null)
+  // Until the applications and the personal tasks are both in, the list would show a partial or empty state.
+  const loading = !ready || personalStatus === 'loading'
 
   const all = useMemo(() => toTaskItems(events, deadlinesByDay, applications, now), [events, deadlinesByDay, applications, now])
   // A task just ticked off in 'Cần làm' is listed as still open (shown struck through) until it leaves.
@@ -88,14 +92,14 @@ export function TasksPage({ applications, ready, navigate, updateApplication, to
   const todayEmpty = todayAt >= 0 && dayKeyOf(items[todayAt], list.tab) !== todayKey
   const openCount = all.filter(item => !item.completed && !item.past).length
   const overdueCount = all.filter(item => item.overdue).length
-  const subtitle = ready && all.length ? `${openCount} việc cần làm${overdueCount ? ` · ${overdueCount} quá hạn` : ''}` : undefined
+  const subtitle = !loading && all.length ? `${openCount} việc cần làm${overdueCount ? ` · ${overdueCount} quá hạn` : ''}` : undefined
   const movableOverdue = items.slice(0, pinned).filter(item => item.event && item.kind !== 'interview' && !item.leaving)
 
   // Opening 'Tất cả' by time (from the tabs, the sort or a link) scrolls to today rather than leaving the reader at the
   // oldest item; later refreshes of the list leave the scroll alone.
   const scrollToToday = useRef(true)
   useEffect(() => {
-    if (!scrollToToday.current || !ready) return
+    if (!scrollToToday.current || loading) return
     scrollToToday.current = false
     todayRef.current?.scrollIntoView({ block: 'center' })
   })
@@ -124,7 +128,8 @@ export function TasksPage({ applications, ready, navigate, updateApplication, to
   const moveOverdueToToday = () => moveEvents(movableOverdue.map(item => ({ event: item.event!, target: laterToday(item.start!, now) })))
   const addTask = () => openCreate(new Date())
 
-  const emptyText = !ready ? 'Đang tải công việc...'
+  const loadFailed = personalStatus === 'error' || personalStatus === 'retrying'
+  const emptyText = loadFailed && !list.filtersActive ? 'Chưa có việc nào để hiện vì việc cá nhân chưa tải được.'
     : list.filtersActive ? 'Không có mục nào khớp bộ lọc.'
       : list.tab === 'todo' ? 'Không còn việc nào cần làm.'
         : list.tab === 'done' ? 'Chưa có việc nào được đánh dấu xong.'
@@ -146,7 +151,7 @@ export function TasksPage({ applications, ready, navigate, updateApplication, to
           aria-controls="task-list-panel"
           onClick={() => selectTab(option.value)}
         >
-          {option.label} <span className="count-pill">{tabCounts[option.value]}</span>
+          {option.label} {!loading && <span className="count-pill">{tabCounts[option.value]}</span>}
         </button>)}
       </div>
       <label className="search-box">
@@ -164,52 +169,60 @@ export function TasksPage({ applications, ready, navigate, updateApplication, to
         </label>
       </div>
     </div>
-    {list.tab !== 'done' && !list.filtersActive && ready && <TodaySummary items={all} now={now} onOpen={open} />}
-    {list.filtersActive && <div className="active-filter">
-      <span>{items.length} kết quả phù hợp</span>
-      <button type="button" onClick={list.clear}><X size={14} aria-hidden="true" /> Xóa bộ lọc</button>
-    </div>}
-    <section id="task-list-panel" className="table-panel task-list-panel" role="tabpanel" aria-label={TAB_OPTIONS.find(option => option.value === list.tab)?.label}>
-      {items.length
-        ? <ul className="task-list">
-          {pinned > 0 && <li className="task-list-heading overdue">
-            <span>Quá hạn <span className="count-pill">{pinned}</span></span>
-            {movableOverdue.length > 0 && <button type="button" className="text-button" onClick={moveOverdueToToday}>
-              <CalendarClock size={15} aria-hidden="true" /> Dời {movableOverdue.length > 1 ? 'tất cả ' : ''}sang hôm nay
-            </button>}
-          </li>}
-          {items.map((item, index) => {
-            const key = dayKeyOf(item, list.tab)
-            const sectionStart = index === 0 || index === pinned
-            const firstOfDay = !grouped || sectionStart || key !== dayKeyOf(items[index - 1], list.tab)
-            return <Fragment key={item.key}>
-              {pinned > 0 && index === pinned && <li className="task-list-heading">Sắp tới</li>}
-              {index === todayAt && todayEmpty && <li className="task-day-empty" ref={todayRef}>
-                <DayBadge day={now} now={now} overdue={false} /><span>Không có việc nào hôm nay</span>
-              </li>}
-              <TaskListRow
-                item={item}
-                now={now}
-                tab={list.tab}
-                day={firstOfDay ? listedDay(item, list.tab) : undefined}
-                dayStart={grouped && firstOfDay && !sectionStart}
-                rowRef={index === todayAt && !todayEmpty ? todayRef : undefined}
-                onOpen={open(item)}
-                onToggle={() => tick(item)}
-                onTomorrow={item.event && item.start ? () => moveEvent(item.event!, sameTimeOn(item.start!, now, 1)) : undefined}
-                onApplied={item.deadline ? () => requestStatusChange(item.deadline!.application, 'APPLIED') : undefined}
-              />
-            </Fragment>
-          })}
-        </ul>
-        : <div className="tasks-empty">
-          <ListTodo aria-hidden="true" />
-          <p>{emptyText}</p>
-          {ready && (list.filtersActive
-            ? <button type="button" className="secondary compact" onClick={list.clear}><X size={15} aria-hidden="true" /> Xóa bộ lọc</button>
-            : list.tab !== 'done' && <button type="button" className="secondary compact" onClick={addTask}><Plus size={15} aria-hidden="true" /> Thêm việc</button>)}
-        </div>}
-    </section>
+    {loadFailed && <LoadError
+      className="tasks-load-error"
+      message="Không tải được việc cá nhân."
+      retrying={personalStatus === 'retrying'}
+      onRetry={reloadPersonal}
+    />}
+    {loading ? <TasksListSkeleton /> : <>
+      {list.tab !== 'done' && !list.filtersActive && <TodaySummary items={all} now={now} onOpen={open} />}
+      {list.filtersActive && <div className="active-filter">
+        <span>{items.length} kết quả phù hợp</span>
+        <button type="button" onClick={list.clear}><X size={14} aria-hidden="true" /> Xóa bộ lọc</button>
+      </div>}
+      <section id="task-list-panel" className="table-panel task-list-panel" role="tabpanel" aria-label={TAB_OPTIONS.find(option => option.value === list.tab)?.label}>
+        {items.length
+          ? <ul className="task-list">
+            {pinned > 0 && <li className="task-list-heading overdue">
+              <span>Quá hạn <span className="count-pill">{pinned}</span></span>
+              {movableOverdue.length > 0 && <button type="button" className="text-button" onClick={moveOverdueToToday}>
+                <CalendarClock size={15} aria-hidden="true" /> Dời {movableOverdue.length > 1 ? 'tất cả ' : ''}sang hôm nay
+              </button>}
+            </li>}
+            {items.map((item, index) => {
+              const key = dayKeyOf(item, list.tab)
+              const sectionStart = index === 0 || index === pinned
+              const firstOfDay = !grouped || sectionStart || key !== dayKeyOf(items[index - 1], list.tab)
+              return <Fragment key={item.key}>
+                {pinned > 0 && index === pinned && <li className="task-list-heading">Sắp tới</li>}
+                {index === todayAt && todayEmpty && <li className="task-day-empty" ref={todayRef}>
+                  <DayBadge day={now} now={now} overdue={false} /><span>Không có việc nào hôm nay</span>
+                </li>}
+                <TaskListRow
+                  item={item}
+                  now={now}
+                  tab={list.tab}
+                  day={firstOfDay ? listedDay(item, list.tab) : undefined}
+                  dayStart={grouped && firstOfDay && !sectionStart}
+                  rowRef={index === todayAt && !todayEmpty ? todayRef : undefined}
+                  onOpen={open(item)}
+                  onToggle={() => tick(item)}
+                  onTomorrow={item.event && item.start ? () => moveEvent(item.event!, sameTimeOn(item.start!, now, 1)) : undefined}
+                  onApplied={item.deadline ? () => requestStatusChange(item.deadline!.application, 'APPLIED') : undefined}
+                />
+              </Fragment>
+            })}
+          </ul>
+          : <div className="tasks-empty">
+            <ListTodo aria-hidden="true" />
+            <p>{emptyText}</p>
+            {(list.filtersActive
+              ? <button type="button" className="secondary compact" onClick={list.clear}><X size={15} aria-hidden="true" /> Xóa bộ lọc</button>
+              : list.tab !== 'done' && <button type="button" className="secondary compact" onClick={addTask}><Plus size={15} aria-hidden="true" /> Thêm việc</button>)}
+          </div>}
+      </section>
+    </>}
     <button type="button" className="primary tasks-fab" aria-label="Thêm việc" onClick={addTask}><Plus size={22} aria-hidden="true" /></button>
     {overlays}
     {statusModal}

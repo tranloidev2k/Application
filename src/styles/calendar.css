@@ -233,6 +233,21 @@
 .calendar-context-buttons :is(button, a) { min-height: 40px; padding: 0 10px; gap: 6px; box-shadow: none; }
 .reschedule-hint { margin: 0; }
 
+/* -- Loading. The bar sits on the toolbar's bottom edge and takes no height, so the grid does not shift when it goes. -- */
+.calendar-loading-bar { position: relative; z-index: 4; height: 0; overflow-x: clip; }
+.calendar-loading-bar::after {
+  content: ''; position: absolute; left: 0; top: -2px; width: 40%; height: 2px; background: var(--accent);
+  animation: indeterminate 1.1s cubic-bezier(.4, 0, .2, 1) infinite;
+}
+.calendar-load-error { margin: 8px 12px 0; }
+.calendar-skeleton .sk-today { width: 82px; height: 40px; border-radius: var(--r-md); }
+.calendar-skeleton .sk-title { width: 160px; height: 22px; margin-left: 10px; }
+.calendar-skeleton .sk-switch { width: 132px; height: 40px; border-radius: var(--r-md); }
+.calendar-skeleton .sk-add { width: 118px; height: 40px; border-radius: var(--r-md); }
+.calendar-skeleton .calendar-day { cursor: default; gap: 6px; }
+.calendar-skeleton .sk-date { width: 22px; height: 14px; margin: 4px 0 0 4px; }
+.calendar-skeleton .sk-chip { width: 82%; height: 18px; }
+
 /* -- Desktop: fixed-height page, the month weeks scroll under the sticky weekday row instead of being clipped. -- */
 @media (min-width: 851px) {
   .calendar-page {
@@ -252,6 +267,7 @@
   /* The grid scrolls sideways; the toolbar stays the width of the screen and pinned, so its actions stay reachable. */
   .calendar-toolbar { position: sticky; left: 0; z-index: 3; min-width: 0; background: var(--surface); }
   /* The day is 1536px tall: scroll it inside the shell, so the grid still opens at the useful hours. */
+  .calendar-load-error { position: sticky; left: 12px; }
   .week-scroll { min-height: 520px; max-height: max(520px, calc(100dvh - 240px)); }
 }
 @media (max-width: 580px) {

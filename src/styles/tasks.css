@@ -135,6 +135,25 @@
 /* -- 'Thêm việc' floats at the bottom on phones -- */
 .tasks-fab { display: none; }
 
+/* -- Loading: the same boxes as the 'Hôm nay' card and the agenda rows, so the list lands without a jump. -- */
+.tasks-skeleton .today-summary .sk-date { width: 150px; height: 12px; }
+.tasks-skeleton .today-summary .sk-status { width: 210px; height: 20px; margin-top: 8px; }
+.tasks-skeleton .today-summary .sk-bar { max-width: 280px; height: 6px; margin-top: 12px; }
+.tasks-skeleton .today-summary .sk-next { height: 54px; border-radius: var(--r-md); }
+.tasks-skeleton .task-list-row { align-items: center; min-height: 64px; }
+.tasks-skeleton .sk-day { width: 48px; height: 44px; border-radius: var(--r-md); }
+.tasks-skeleton .sk-check { width: 19px; height: 19px; min-height: 0; border-radius: 50%; }
+.sk-row-main { flex: 1; min-width: 0; padding: 12px 0; display: grid; gap: 8px; }
+.tasks-skeleton .sk-title { height: 14px; }
+.tasks-skeleton .sk-sub { height: 11px; }
+.sk-row-time { width: 120px; flex: none; padding-right: 18px; display: flex; justify-content: flex-end; }
+.tasks-skeleton .sk-time { width: 72px; height: 12px; }
+.tasks-toolbar .sk-tabs { width: 270px; height: 40px; border-radius: var(--r-md); }
+.tasks-toolbar .sk-search { height: 40px; border-radius: var(--r-md); }
+.tasks-toolbar .sk-controls { display: flex; gap: 9px; }
+.tasks-toolbar .sk-select { width: 150px; height: 40px; border-radius: var(--r-md); }
+.page-header .sk-add { width: 133px; height: 42px; border-radius: var(--r-md); }
+
 @media (max-width: 1100px) {
   .tasks-toolbar { grid-template-columns: minmax(0, 1fr) auto; }
   .tasks-tabs { grid-column: 1 / -1; justify-self: start; }
@@ -150,6 +169,11 @@
   .tasks-page .page-header .tasks-add { display: none; }
   .tasks-page .page-header { margin-bottom: 18px; }
   .tasks-toolbar { grid-template-columns: 1fr; }
+  .tasks-toolbar .sk-tabs { width: 100%; }
+  .tasks-toolbar .sk-controls > * { flex: 1; width: auto; }
+  .page-header .sk-add { display: none; }
+  .sk-row-time { display: none; }
+  .sk-row-main { padding-right: 16px; }
   .tasks-tabs { width: 100%; }
   .tasks-tabs button { flex: 1; padding: 0 8px; }
   .tasks-toolbar-controls > * { flex: 1 1 0; min-width: 0; }

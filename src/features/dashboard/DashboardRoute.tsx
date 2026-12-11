@@ -50,8 +50,8 @@ export function DashboardRoute() {
   const dismissSetup = useCallback(() => writeStoredFlag(ONBOARDING_DISMISSED_FLAG), [])
 
   // Time-dependent output waits for the client (`ready`, a real clock); before that, and while the first sync of an
-  // empty cache is still connecting (capped at 5s), the skeleton stands in.
-  if (!ready || !nowMs || (!skeletonCapped && data.apps.length === 0 && syncState === 'connecting')) return <DashboardSkeleton />
+  // empty cache is still connecting or the personal tasks are still loading (capped at 5s), the skeleton stands in.
+  if (!ready || !nowMs || (!skeletonCapped && ((data.apps.length === 0 && syncState === 'connecting') || personalTasks.status === 'loading'))) return <DashboardSkeleton />
 
   return <Dashboard
     data={data}

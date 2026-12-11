@@ -53,7 +53,7 @@ export function useEventOverlays({ applications, now, navigate, updateApplicatio
   const [duplicating, setDuplicating] = useState<CalendarEvent | null>(null)
   const [editingTask, setEditingTask] = useState<PersonalTask | null>(null)
   const [deletingTask, setDeletingTask] = useState<PersonalTask | null>(null)
-  const personalTasks = usePersonalTasks(toast)
+  const personalTasks = usePersonalTasks(toast, true)
   const { events, byDay, byKey } = useCalendarEvents(applications, personalTasks.tasks)
   const deadlinesByDay = useCalendarDeadlines(applications)
   const { toggleTask, moveEvent, moveEvents, recolorEvent } = useCalendarMutations(personalTasks, updateApplication, toast)
@@ -141,5 +141,5 @@ export function useEventOverlays({ applications, now, navigate, updateApplicatio
     />}
   </>
 
-  return { events, byDay, deadlinesByDay, openCreate, openCreateOnDay, openEvent, openDeadline, setPopover, toggleTask, moveEvent, moveEvents, overlays }
+  return { events, byDay, deadlinesByDay, openCreate, openCreateOnDay, openEvent, openDeadline, setPopover, toggleTask, moveEvent, moveEvents, overlays, personalStatus: personalTasks.status, reloadPersonal: personalTasks.reload }
 }

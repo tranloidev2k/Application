@@ -1,6 +1,7 @@
 import { Suspense } from 'react'
 import { CalendarRoute } from '../../src/features/calendar/CalendarRoute'
+import { CalendarSkeleton } from '../../src/features/calendar/CalendarSkeleton'
 
 export default function Page() {
-  return <Suspense fallback={<div className="page calendar-page" />}><CalendarRoute /></Suspense>
+  return <Suspense fallback={<CalendarSkeleton />}><CalendarRoute /></Suspense>
 }
