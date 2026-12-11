@@ -12,7 +12,7 @@ import { CalendarTaskModal } from './CalendarTaskModal'
 import { calendarEventKey, CalendarDeadline, CalendarEvent, PopoverAnchor } from './calendarUtils'
 import { DeadlinePopover } from './DeadlinePopover'
 import { DuplicateEventModal } from './DuplicateEventModal'
-import { EventPopover } from './EventPopover'
+import { EventDetailPanel } from './EventDetailPanel'
 import { RescheduleModal } from './RescheduleModal'
 import { useCalendarDeadlines } from './useCalendarDeadlines'
 import { useCalendarEvents } from './useCalendarEvents'
@@ -94,10 +94,9 @@ export function useEventOverlays({ applications, now, navigate, updateApplicatio
   }
 
   const overlays = <>
-    {popover && popoverEvent && <EventPopover
+    {popover && popoverEvent && <EventDetailPanel
       key={calendarEventKey(popoverEvent)}
       event={popoverEvent}
-      anchor={popover.anchor}
       onClose={closePopover}
       onToggle={() => toggleTask(popoverEvent)}
       onCopy={(text, what) => { void copyText(text, what) }}

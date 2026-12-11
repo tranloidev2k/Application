@@ -148,6 +148,58 @@ a.text-button:hover { text-decoration: underline; text-underline-offset: 3px; }
 .confirm-warning > svg { flex: none; }
 .modal-hint { margin: 14px 0 0; color: var(--text-muted); font-size: var(--fs-sm); }
 
+/* -- Side panel: slides in from the right, full screen on phones -- */
+@keyframes slide-in-right { from { opacity: .4; transform: translateX(32px); } }
+.side-panel-backdrop { position: fixed; z-index: var(--z-modal); inset: 0; display: flex; justify-content: flex-end; background: rgba(10, 10, 12, .5); animation: fade .15s ease; }
+.side-panel { width: min(480px, 100%); height: 100%; display: flex; flex-direction: column; border-left: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow-lg); animation: slide-in-right .2s cubic-bezier(.2, .8, .2, 1); }
+.side-panel:focus { outline: none; }
+.side-panel-head { flex: none; padding: 18px 18px 16px 22px; display: flex; align-items: flex-start; gap: 12px; border-bottom: 1px solid var(--line); }
+.side-panel-title { flex: 1; min-width: 0; }
+.side-panel-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 18px 22px 24px; }
+.side-panel-footer { flex: none; padding: 14px 22px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--surface-subtle); }
+@media (max-width: 580px) {
+  .side-panel { width: 100%; border-left: 0; }
+  .side-panel-head { padding: 14px 12px 14px 18px; }
+  .side-panel-body { padding: 16px 18px 22px; }
+  .side-panel-footer { padding-inline: 18px; }
+}
+
+/* -- Event detail (inside the side panel) -- */
+.event-detail-heading { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: start; }
+.event-detail-heading h2 { margin: 4px 0 5px; color: var(--text); font-size: var(--fs-lg); line-height: 1.35; overflow-wrap: anywhere; }
+.event-detail-heading h2.completed { color: var(--text-muted); text-decoration: line-through; }
+.event-detail-heading p { margin: 0; color: var(--text-subtle); font-size: var(--fs-sm); }
+.event-detail-done { display: inline-flex; align-items: center; gap: 3px; color: var(--success); font-weight: 500; }
+.event-detail-facts { padding: 0 0 18px; }
+.event-detail-note { padding-top: 18px; border-top: 1px solid var(--line); }
+.event-detail-note > h3 { margin: 0 0 10px; color: var(--text-subtle); font-size: var(--fs-xs); font-weight: 500; }
+.event-detail-empty { margin: 0; color: var(--text-subtle); font-size: var(--fs-sm); }
+.event-detail-actions { display: grid; gap: 8px; }
+.event-detail-main { display: grid; }
+.event-detail-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.event-detail-row > * { flex: 1 1 0; white-space: nowrap; }
+.event-detail-actions :is(button, a) { min-height: 40px; padding: 0 12px; gap: 6px; box-shadow: none; }
+@media (max-width: 580px) { .event-detail-row > * { flex-basis: calc(50% - 4px); } }
+
+/* -- Note text: a plain note with its line structure -- */
+.note-text { color: var(--text); font-size: var(--fs-base); line-height: 1.6; overflow-wrap: anywhere; }
+.note-text > * + * { margin-top: 10px; }
+.note-text p { margin: 0; }
+.note-text h4 { margin: 16px 0 6px; color: var(--text); font-size: var(--fs-sm); font-weight: 600; }
+.note-text h4:first-child { margin-top: 0; }
+.note-text h4 + * { margin-top: 0; }
+.note-list { margin: 0; padding-left: 20px; display: grid; gap: 5px; }
+.note-list li::marker { color: var(--text-subtle); }
+.note-list.nested { margin-top: 5px; }
+.note-text code { padding: 1px 5px; border-radius: var(--r-sm); background: var(--surface-subtle); border: 1px solid var(--line); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .88em; }
+.note-text a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+.note-done { display: block; margin-top: 2px; padding: 8px 11px; border-radius: 9px; background: var(--accent-soft); color: var(--text); }
+.note-done strong { color: var(--accent); font-weight: 600; }
+.note-list > li:has(> .note-done) { margin-left: -20px; list-style: none; }
+/* A toast never covers the open panel's actions: beside it on wide screens, at the top on phones. */
+@media (min-width: 581px) { body:has(.side-panel) .toast { right: calc(min(480px, 100vw) + 25px); } }
+@media (max-width: 580px) { body:has(.side-panel) .toast { top: calc(14px + env(safe-area-inset-top)); bottom: auto; } }
+
 /* -- Toast: success/info on ink, error on a white surface with a red edge -- */
 .toast {
   position: fixed; z-index: var(--z-toast); right: 25px; bottom: 25px;
