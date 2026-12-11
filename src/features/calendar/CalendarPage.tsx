@@ -16,6 +16,11 @@ import { DayEventsPopover } from './DayEventsPopover'
 import { MonthView } from './MonthView'
 import { focusIfConnected, useEventOverlays } from './useEventOverlays'
 import { WeekView } from './WeekView'
+import { AgendaView } from './AgendaView'
+import { useShortcut } from '../../components/shortcuts/useShortcut'
+
+/** Below this width the calendar opens on the agenda. */
+const PHONE_QUERY = '(max-width: 640px)'
 
 type DayListState = { day: Date; events: CalendarEvent[]; deadlines: CalendarDeadline[]; anchor: DOMRect; opener: HTMLElement }
 
@@ -63,6 +68,13 @@ export function CalendarPage({ applications, ready, navigate, updateApplication,
     setCalendarUrl(view, next)
   }
 
+  // Phones open on 'Lịch trình' unless the link names a view: a month or week grid is not readable at 390px.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('view') || !window.matchMedia(PHONE_QUERY).matches) return
+    queueMicrotask(() => setView('agenda'))
+  }, [])
+  useShortcut('create', () => { openCreate(new Date()) })
+
   useEffect(() => {
     const restoreCalendarState = () => {
       const state = calendarStateFromParams(new URLSearchParams(window.location.search))
@@ -98,7 +110,16 @@ export function CalendarPage({ applications, ready, navigate, updateApplication,
       />}
       {view === 'month'
         ? <MonthView cursor={cursor} byDay={byDay} deadlinesByDay={deadlinesByDay} todayKey={todayKey} handlers={monthHandlers} onMove={moveEvent} />
-        : <WeekView
+        : view === 'agenda' ? <AgendaView
+          days={weekDays}
+          byDay={byDay}
+          deadlinesByDay={deadlinesByDay}
+          todayKey={todayKey}
+          onOpenEvent={openEvent}
+          onOpenDeadline={openDeadline}
+          onToggle={toggleTask}
+          onCreateDay={openCreateOnDay}
+        /> : <WeekView
           days={weekDays}
           byDay={byDay}
           deadlinesByDay={deadlinesByDay}

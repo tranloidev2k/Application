@@ -3,7 +3,7 @@ import { CalendarView } from './calendarUtils'
 import { CalendarLegend } from './CalendarLegend'
 import { Button, buttonClass } from '../../components/ui/Button'
 
-/** Period navigation and title, the colour legend, the Tháng/Tuần switch and 'Thêm việc'. */
+/** Period navigation and title, the colour legend, the Tháng/Tuần/Lịch trình switch and 'Thêm việc'. */
 export function CalendarToolbar({ view, title, showingToday, onToday, onStep, onView, onAdd }: {
   view: CalendarView
   title: string
@@ -27,6 +27,7 @@ export function CalendarToolbar({ view, title, showingToday, onToday, onStep, on
       <div className="segmented calendar-view-switch" role="group" aria-label="Kiểu hiển thị">
         <button type="button" aria-pressed={view === 'month'} onClick={() => onView('month')}>Tháng</button>
         <button type="button" aria-pressed={view === 'week'} onClick={() => onView('week')}>Tuần</button>
+        <button type="button" aria-pressed={view === 'agenda'} onClick={() => onView('agenda')}>Lịch trình</button>
       </div>
       <Button variant="primary" onClick={onAdd}><Plus size={18} aria-hidden="true" /> Thêm việc</Button>
     </div>

@@ -3,7 +3,8 @@ import { Application, EventColor, Interview, JobTask, PersonalTask } from '../..
 import { formatTime } from '../../utils/date'
 import { EVENT_COLOR_LABEL } from '../../utils/eventColors'
 
-export type CalendarView = 'month' | 'week'
+/** 'agenda' (Lịch trình) is the week as a list of days, the default on phones. */
+export type CalendarView = 'month' | 'week' | 'agenda'
 export type CalendarEventKind = 'task' | 'interview' | 'personal'
 export type CalendarEvent = {
   id: string
@@ -62,7 +63,8 @@ export const addCalendarDays = (value: Date, amount: number) => {
   return date
 }
 export const calendarStateFromParams = (params: { get: (name: string) => string | null }) => {
-  const view: CalendarView = params.get('view') === 'month' ? 'month' : 'week'
+  const requested = params.get('view')
+  const view: CalendarView = requested === 'month' || requested === 'agenda' ? requested : 'week'
   const dateValue = params.get('date')
   const parsedDate = dateValue ? new Date(`${dateValue}T12:00:00`) : new Date()
   const cursor = Number.isNaN(parsedDate.getTime()) ? new Date() : parsedDate

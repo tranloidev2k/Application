@@ -217,4 +217,52 @@ textarea.inline-edit-input { height: auto; padding: var(--space-100); line-heigh
 .contact-fields dd { min-width: 0; margin: 2px 0 0; }
 .contact-card a.contact-mail { margin-top: var(--space-150); }
 .quick-note h3 { margin-bottom: var(--space-100); }
+
+/* -- Calendar: 'Lịch trình', the week as a list of days (the default on phones) -- */
+.agenda { flex: 1; min-height: 0; overflow-y: auto; padding: var(--space-100) var(--space-200) var(--space-300); }
+.agenda-day { padding: var(--space-100) 0; border-bottom: 1px solid var(--color-border); }
+.agenda-day:last-child { border-bottom: 0; }
+.agenda-day-head { min-height: 40px; display: flex; align-items: center; justify-content: space-between; gap: var(--space-100); }
+.agenda-day-head h2 { margin: 0; display: flex; align-items: center; gap: var(--space-150); color: var(--color-text-muted); font-size: var(--font-size-200); font-weight: 600; }
+.agenda-day-num { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; color: var(--color-text); font-size: var(--font-size-300); font-variant-numeric: tabular-nums; }
+.agenda-day.today .agenda-day-head h2 { color: var(--color-accent); }
+.agenda-day.today .agenda-day-num { background: var(--color-accent); color: var(--color-on-accent); }
+.agenda-day.past .agenda-day-num, .agenda-day.past .agenda-day-head h2 { color: var(--color-text-subtle); }
+.agenda-day-head .icon-button { width: 32px; height: 32px; }
+.agenda-empty { color: var(--color-text-subtle); font-size: var(--font-size-100); font-weight: 400; }
+.agenda-empty::before { content: '·'; margin-right: var(--space-100); }
+.agenda-day.empty { padding-block: var(--space-050); }
+.agenda-list { margin: 0; padding: 0 0 0 var(--space-150); display: grid; gap: var(--space-050); list-style: none; }
+
+.agenda-item.task { --kind-fg: var(--color-event-task-fg); --kind-bg: var(--color-event-task-bg); --kind-line: var(--color-event-task-line); }
+.agenda-item.interview { --kind-fg: var(--color-event-interview-fg); --kind-bg: var(--color-event-interview-bg); --kind-line: var(--color-event-interview-line); }
+.agenda-item.personal { --kind-fg: var(--color-event-personal-fg); --kind-bg: var(--color-event-personal-bg); --kind-line: var(--color-event-personal-line); }
+.agenda-item.deadline { --kind-fg: var(--color-event-deadline-fg); --kind-bg: var(--color-event-deadline-bg); --kind-line: var(--color-event-deadline-line); }
+.agenda-item.completed { --kind-fg: var(--color-text-subtle); --kind-bg: var(--color-bg); --kind-line: var(--color-border-strong); }
+.agenda-item.event-color:not(.completed) { --kind-fg: var(--pick-fg); --kind-bg: var(--pick-bg); --kind-line: var(--pick-line); }
+.agenda-item {
+  min-height: 52px; display: flex; align-items: stretch; overflow: hidden;
+  border-radius: var(--r-md); background: var(--kind-bg); box-shadow: inset 3px 0 0 var(--kind-line);
+}
+.agenda-lead { width: 40px; flex: none; display: grid; place-items: center; color: var(--kind-fg); }
+.agenda-item .calendar-check { width: 40px; height: auto; border-radius: 0; color: var(--kind-fg); }
+.agenda-item .calendar-check-box { width: 18px; height: 18px; }
+.agenda-face {
+  flex: 1; min-width: 0; padding: var(--space-100) var(--space-150) var(--space-100) 0;
+  display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; gap: var(--space-150);
+  border: 0; background: transparent; color: var(--color-text); text-align: left; cursor: pointer;
+}
+.agenda-face:focus-visible { outline-offset: -2px; }
+.agenda-time { color: var(--kind-fg); font-size: var(--font-size-100); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.agenda-copy { min-width: 0; display: grid; gap: 2px; }
+.agenda-copy strong { overflow: hidden; font-size: var(--font-size-200); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.agenda-copy small { overflow: hidden; color: var(--color-text-muted); font-size: var(--font-size-100); text-overflow: ellipsis; white-space: nowrap; }
+.agenda-item.completed .agenda-copy strong { color: var(--color-text-subtle); text-decoration: line-through; }
+
+@media (max-width: 580px) {
+  .agenda { padding: var(--space-050) var(--space-150) var(--space-300); }
+  .agenda-face { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .agenda-time { order: 2; font-weight: 500; }
+  .calendar-view-switch button { min-width: 0; padding: 0 var(--space-100); white-space: nowrap; }
+}
 }
